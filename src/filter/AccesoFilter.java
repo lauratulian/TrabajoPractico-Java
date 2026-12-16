@@ -34,7 +34,8 @@ public class AccesoFilter implements Filter {
             "/libros", ROL_ADMIN,
             "/categorias", ROL_ADMIN,
             "/autores", ROL_ADMIN,
-            "/editoriales", ROL_ADMIN
+            "/editoriales", ROL_ADMIN,
+            "/roles", ROL_ADMIN
     );
 
     @Override

@@ -60,6 +60,7 @@
                         <li><a class="dropdown-item" href="<%= ctx %>/categorias">Categorías</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/autores">Autores</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/editoriales">Editoriales</a></li>
+                        <li><a class="dropdown-item" href="<%= ctx %>/roles">Roles</a></li>
                     </ul>
                 </li>
                 <% } %>

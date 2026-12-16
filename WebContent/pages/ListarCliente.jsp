@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.Persona" %>
+<%@ page import="entities.Rol" %>
 <%@ page import="java.util.LinkedList" %>
 <%
     LinkedList<Persona> personas = (LinkedList<Persona>) request.getAttribute("personas");
@@ -27,6 +28,7 @@
                     <th>Dirección</th>
                     <th>Teléfono</th>
                     <th>Adicional</th>
+                    <th>Roles</th>
                     <th class="text-end">Acciones</th>
                 </tr>
             </thead>
@@ -40,9 +42,16 @@
                     <td><%= (per.getDireccion() != null) ? per.getDireccion() : "" %></td>
                     <td><%= (per.getTelefono() != null) ? per.getTelefono() : "" %></td>
                     <td><%= (per.getAdicional() != null) ? per.getAdicional() : "" %></td>
+                    <td>
+                        <% for (Rol r : per.getAllRoles().values()) { %>
+                            <span class="badge <%= r.getId() == 1 ? "bg-dark" : "bg-info" %>"><%= r.getDescripcion() %></span>
+                        <% } %>
+                    </td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-warning btn-sm"
                            href="<%= ctx %>/clientes?accion=Editar&id=<%= per.getId() %>">Editar</a>
+                        <a class="btn btn-outline-dark btn-sm"
+                           href="<%= ctx %>/clientes?accion=Roles&id=<%= per.getId() %>">Roles</a>
 
                         <%-- Eliminar va por POST (nunca un link GET), con confirmacion --%>
                         <form action="<%= ctx %>/clientes" method="post" class="d-inline"

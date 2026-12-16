@@ -188,16 +188,17 @@ public class DataRol {
 		}
 	}
 	
-	public void remove(Rol rol) {
+	public boolean remove(Rol rol) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE FROM rol WHERE id=?");
+					prepareStatement("DELETE FROM rol WHERE id=?");
 			stmt.setInt(1, rol.getId());
 			stmt.executeUpdate();
+			return true;
 		} catch (SQLException e) {
             e.printStackTrace();
+            return false;
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -208,6 +209,49 @@ public class DataRol {
 		}
 	}
 	
+	public boolean actualizarRolesDePersona(Persona p) {
+	    PreparedStatement borrar = null;
+	    PreparedStatement insertar = null;
+	    Connection conn = null;
+	    try {
+	        conn = DbConnector.getInstancia().getConn();
+	        conn.setAutoCommit(false);
+
+	        borrar = conn.prepareStatement("DELETE FROM rol_persona WHERE id_persona = ?");
+	        borrar.setInt(1, p.getId());
+	        borrar.executeUpdate();
+
+	        insertar = conn.prepareStatement("INSERT INTO rol_persona(id_persona, id_rol) VALUES (?, ?)");
+	        for (Rol r : p.getAllRoles().values()) {
+	            insertar.setInt(1, p.getId());
+	            insertar.setInt(2, r.getId());
+	            insertar.addBatch();
+	        }
+	        insertar.executeBatch();
+
+	        conn.commit();
+	        return true;
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        try {
+	            if (conn != null) conn.rollback();
+	        } catch (SQLException ex) {
+	            ex.printStackTrace();
+	        }
+	        return false;
+	    } finally {
+	        try {
+	            if (borrar != null) borrar.close();
+	            if (insertar != null) insertar.close();
+	            if (conn != null) {
+	                conn.setAutoCommit(true);
+	                DbConnector.getInstancia().releaseConn();
+	            }
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	}
 	public void setRolesDePersona(Persona p) {
 
 	    PreparedStatement stmt = null;

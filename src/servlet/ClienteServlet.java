@@ -12,12 +12,14 @@ import entities.Persona;
 import entities.Rol;
 import filter.AccesoFilter;
 import logic.PersonaLogic;
+import logic.RolLogic;
 
 @WebServlet("/clientes")
 public class ClienteServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     private final PersonaLogic personaLogic = new PersonaLogic();
+    private final RolLogic rolLogic = new RolLogic();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -41,6 +43,18 @@ public class ClienteServlet extends HttpServlet {
             return;
         }
 
+        if ("Roles".equals(accion)) {
+            Persona persona = personaLogic.getById(leerId(request));
+            if (persona == null) {
+                redirigirConMensaje(request, response, "El cliente no existe.", "danger");
+                return;
+            }
+            request.setAttribute("persona", persona);
+            request.setAttribute("roles", rolLogic.getAll());
+            request.getRequestDispatcher("pages/RolesCliente.jsp").forward(request, response);
+            return;
+        }
+
         request.setAttribute("personas", personaLogic.getAll());
         request.getRequestDispatcher("pages/ListarCliente.jsp").forward(request, response);
     }
@@ -57,6 +71,8 @@ public class ClienteServlet extends HttpServlet {
             actualizar(request, response);
         } else if ("Eliminar".equals(accion)) {
             eliminar(request, response);
+        } else if ("GuardarRoles".equals(accion)) {
+            guardarRoles(request, response);
         } else {
             response.sendRedirect(request.getContextPath() + "/clientes");
         }
@@ -118,6 +134,50 @@ public class ClienteServlet extends HttpServlet {
             redirigirConMensaje(request, response,
                     "No se puede eliminar: el cliente tiene pedidos registrados.", "danger");
         }
+    }
+
+    private void guardarRoles(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+
+        Persona persona = personaLogic.getById(leerId(request));
+        if (persona == null) {
+            redirigirConMensaje(request, response, "El cliente no existe.", "danger");
+            return;
+        }
+
+        persona.getAllRoles().clear();
+        String[] seleccionados = request.getParameterValues("roles");
+        if (seleccionados != null) {
+            for (String idRol : seleccionados) {
+                try {
+                    persona.addRol(crearRol(Integer.parseInt(idRol)));
+                } catch (NumberFormatException e) {
+                }
+            }
+        }
+
+        Persona usuario = AccesoFilter.getUsuario(request);
+        boolean esElMismo = usuario != null && usuario.getId() == persona.getId();
+
+        if (persona.getAllRoles().isEmpty()) {
+            redirigirConMensaje(request, response, "Una persona tiene que tener al menos un rol.", "warning");
+            return;
+        }
+        if (esElMismo && !AccesoFilter.tieneRol(persona, AccesoFilter.ROL_ADMIN)) {
+            redirigirConMensaje(request, response,
+                    "No podés quitarte a vos misma el rol de usuario avanzado.", "warning");
+            return;
+        }
+
+        if (!rolLogic.actualizarRolesDePersona(persona)) {
+            redirigirConMensaje(request, response, "No se pudieron guardar los roles.", "danger");
+            return;
+        }
+
+        if (esElMismo) {
+            usuario.setRoles(persona.getAllRoles());
+        }
+        redirigirConMensaje(request, response, "Roles de " + persona.getNombre() + " actualizados.", "success");
     }
 
     private Persona leerFormulario(HttpServletRequest request) {
