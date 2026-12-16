@@ -64,5 +64,3 @@
         </div>
     </div>
 </nav>
-
-<main class="flex-grow-1">

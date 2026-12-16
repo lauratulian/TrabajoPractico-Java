@@ -22,10 +22,10 @@ public class PersonaLogic {
 		this.dataPersona.add(persona);
 	}
 	
-	public void delete(Persona persona)
-     {
-        this.dataPersona.remove(persona);
-     }
+	public boolean delete(Persona persona)
+    {
+       return this.dataPersona.remove(persona);
+    }
 	
 	public String convertirSHA256(String password) 
 	{
@@ -70,6 +70,24 @@ public class PersonaLogic {
 	public Persona getById(int id) 
 	{
 		return dataPersona.getById(id);
+	}
+	
+	public boolean existeMail(String mail, int idExcluir) {
+		for (Persona p : dataPersona.getAll()) {
+			if (p.getId() != idExcluir && p.getMail() != null && p.getMail().equalsIgnoreCase(mail)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean existeDni(String dni, int idExcluir) {
+		for (Persona p : dataPersona.getAll()) {
+			if (p.getId() != idExcluir && dni.equals(p.getDni())) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
 

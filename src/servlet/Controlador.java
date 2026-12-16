@@ -21,7 +21,6 @@ import logic.*;
 public class Controlador extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
-    private int idCliente;
     private int idLibro;
 
     private static final int ROL_ADMIN = 1;
@@ -35,7 +34,6 @@ public class Controlador extends HttpServlet {
         Persona usuario = (session != null) ? (Persona) session.getAttribute("usuario") : null;
 
         LibroLogic ll = new LibroLogic();
-        PersonaLogic pl = new PersonaLogic();
         CategoriaLogic categoriaLogic = new CategoriaLogic();
         EditorialLogic editorialLogic = new EditorialLogic();
         AutorLogic autorLogic = new AutorLogic();
@@ -68,30 +66,6 @@ public class Controlador extends HttpServlet {
 
         if ("Catalogo".equals(menu)) {
             response.sendRedirect("controlador?menu=Categoria&accion=Listar");
-            return;
-        }
-
-        if ("Persona".equals(menu)) {
-
-            if (!esAdmin(usuario, response)) return;
-
-            if ("Listar".equals(accion)) {
-                request.setAttribute("personas", pl.getAll());
-                request.getRequestDispatcher("pages/ListarCliente.jsp").forward(request, response);
-            }
-
-            if ("Agregar".equals(accion)) {
-                Persona p = new Persona();
-                p.setDni(request.getParameter("txtDni"));
-                p.setNombre(request.getParameter("txtNombre"));
-                p.setMail(request.getParameter("txtMail"));
-                p.setTelefono(request.getParameter("txtTelefono"));
-                p.setDireccion(request.getParameter("txtDireccion"));
-                p.setAdicional(request.getParameter("txtAdicional"));
-                pl.add(p);
-                response.sendRedirect("controlador?menu=Persona&accion=Listar");
-            }
-
             return;
         }
 

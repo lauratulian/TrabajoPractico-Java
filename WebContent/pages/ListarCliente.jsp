@@ -1,67 +1,62 @@
-<%@ page import="entities.Persona"%>
-<%@ page import="java.util.LinkedList"%>
-<%@ page import="java.time.LocalDate"%>
-
-<%@page import="org.apache.jasper.tagplugins.jstl.core.ForEach"%>
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bootstrap demo</title>
-<link
-	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-	rel="stylesheet"
-	integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
-	crossorigin="anonymous">
-</head>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="entities.Persona" %>
+<%@ page import="java.util.LinkedList" %>
 <%
-LinkedList<Persona> lp = (LinkedList<Persona>) request.getAttribute("personas");
+    LinkedList<Persona> personas = (LinkedList<Persona>) request.getAttribute("personas");
+    String ctx = request.getContextPath();
 %>
-<body>
-	<div class="d-flex">
-		<table class="table table-hover">
-			<thead>
-				<tr>
-					<th>ID</th>
-					<th>NOMBRE</th>
-					<th>MAIL</th>
-					<th>DIRECCION</th>
-					<th>TELEFONO</th>
-					<th>ADICIONAL</th>
-					<th>ACCIONES</th>
-				</tr>
-			</thead>
-			<tbody>
-				<%
-				for (Persona per : lp) {
-				%>
-				<tr>
-					<td><%=per.getId()%></td>
-					<td><%=per.getNombre()%></td>
-					<td><%=per.getMail()%></td>
-					<td><%=per.getDireccion()%></td>
-					<td><%=per.getTelefono()%></td>
-					<td><%=per.getAdicional()%></td>
-					<td>
-						<a class="btn btn-warning" href="controlador?menu=Persona&accion=Editar&id=<%=per.getId()%>">Editar</a>
-					</td>
-				</tr>
-				<%}%>
-			</tbody>
-			<tfoot>
-				<tr>
-					<td colspan="1"><a class="btn btn-primary"
-						href="pages/AltaCliente.jsp">Agregar</a></td>
-				</tr>
-			</tfoot>
-		</table>
-	</div>
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-		integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
-		crossorigin="anonymous"></script>
-</body>
-</html>
+<jsp:include page="header.jsp"/>
+
+<div class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Clientes</h3>
+        <a class="btn btn-primary" href="<%= ctx %>/clientes?accion=Nuevo">+ Nuevo cliente</a>
+    </div>
+
+    <jsp:include page="mensaje.jsp"/>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>DNI</th>
+                    <th>Nombre</th>
+                    <th>Mail</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Adicional</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (Persona per : personas) { %>
+                <tr>
+                    <td><%= per.getId() %></td>
+                    <td><%= per.getDni() %></td>
+                    <td><%= per.getNombre() %></td>
+                    <td><%= per.getMail() %></td>
+                    <td><%= (per.getDireccion() != null) ? per.getDireccion() : "" %></td>
+                    <td><%= (per.getTelefono() != null) ? per.getTelefono() : "" %></td>
+                    <td><%= (per.getAdicional() != null) ? per.getAdicional() : "" %></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-warning btn-sm"
+                           href="<%= ctx %>/clientes?accion=Editar&id=<%= per.getId() %>">Editar</a>
+
+                        <%-- Eliminar va por POST (nunca un link GET), con confirmacion --%>
+                        <form action="<%= ctx %>/clientes" method="post" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar a <%= per.getNombre() %>?');">
+                            <input type="hidden" name="accion" value="Eliminar">
+                            <input type="hidden" name="id" value="<%= per.getId() %>">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<jsp:include page="footer.jsp"/>

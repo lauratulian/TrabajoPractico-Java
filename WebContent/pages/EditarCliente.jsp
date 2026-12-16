@@ -1,53 +1,72 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.Persona" %>
-<%@ page import="java.util.LinkedList" %>
-<%@ page import="java.time.LocalDate" %>
+<%!
+    private String v(String valor) { return (valor == null) ? "" : valor; }
+%>
+<%
+    Persona p = (Persona) request.getAttribute("persona");
+    String error = (String) request.getAttribute("error");
+    String ctx = request.getContextPath();
+%>
+<jsp:include page="header.jsp"/>
 
-<%@page import="org.apache.jasper.tagplugins.jstl.core.ForEach"%>
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bootstrap demo</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-  </head>
-      <% Persona persona = (Persona)request.getAttribute("persona"); %> 
-  <body>
-	<div class="d-flex">
-	    <div class="card col-sm-6">
-    	<div class card="card-body">
-    		<form action="controlador?menu=Persona&accion=Actualizar" method="post">
-    			<div>
-    				<label>Dni</label>
-    				<input type="text" value="<%=persona.getDni()%>"  name="txtDni" class="form-control">
-    			</div>
-    			<div>
-    				<label>Nombre</label>
-    				<input type="text" value="<%=persona.getNombre()%>" name="txtNombre" class="form-control">
-    			</div>	
-    			<div>
-    				<label>Mail</label>
-    				<input type="text" value="<%=persona.getMail()%>" name="txtMail" class="form-control">
-    			</div>
-    			<div>
-    				<label>Direccion</label>
-    				<input type="text" value="<%=persona.getDireccion()%>" name="txtDireccion" class="form-control">
-    			</div>
-    			<div>
-    				<label>Telefono</label>
-    				<input type="text" value="<%=persona.getTelefono()%>" name="txtTelefono" class="form-control">
-    			</div>
-    			<div>
-    				<label>Adicional</label>
-    				<input type="text" value="<%=persona.getAdicional()%>" name="txtAdicional" class="form-control">
-    			</div>
-    			<input type="submit" name="accion" value="Actualizar" class="btn btn-success">
-    		</form>
-    	</div>
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="mb-4">Editar cliente</h4>
+
+                    <% if (error != null) { %>
+                        <div class="alert alert-danger"><%= error %></div>
+                    <% } %>
+
+                    <form action="<%= ctx %>/clientes" method="post">
+                        <input type="hidden" name="accion" value="Actualizar">
+                        <%-- El id viaja oculto en el formulario --%>
+                        <input type="hidden" name="id" value="<%= p.getId() %>">
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">DNI *</label>
+                                <input type="text" name="txtDni" value="<%= v(p.getDni()) %>" class="form-control" required>
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" name="txtNombre" value="<%= v(p.getNombre()) %>" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mail *</label>
+                            <input type="email" name="txtMail" value="<%= v(p.getMail()) %>" class="form-control" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Dirección</label>
+                                <input type="text" name="txtDireccion" value="<%= v(p.getDireccion()) %>" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Teléfono</label>
+                                <input type="text" name="txtTelefono" value="<%= v(p.getTelefono()) %>" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Adicional</label>
+                            <input type="text" name="txtAdicional" value="<%= v(p.getAdicional()) %>" class="form-control">
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="<%= ctx %>/clientes" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-success">Guardar cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
-	</div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-  </body>
-</html>
+</div>
+
+<jsp:include page="footer.jsp"/>

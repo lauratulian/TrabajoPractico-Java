@@ -197,16 +197,17 @@ public class DataPersona {
 	}
 
 	
-	public void remove(Persona persona) {
+	public boolean remove(Persona persona) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE from persona WHERE id_persona=?");
+					prepareStatement("DELETE from persona WHERE id_persona=?");
 			stmt.setInt(1, persona.getId());
 			stmt.executeUpdate();
+			return true;
 		} catch (SQLException e) {
             e.printStackTrace();
+            return false;
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -214,6 +215,6 @@ public class DataPersona {
             } catch (SQLException e) {
             	e.printStackTrace();
             }
-			}
 		}
+	}
 }
