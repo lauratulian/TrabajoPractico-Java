@@ -1,65 +1,68 @@
-<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="entities.Persona" %>
+<%@ page import="filter.AccesoFilter" %>
+<%
+    String ctx = request.getContextPath();
+    Persona usuarioLogueado = AccesoFilter.getUsuario(request);
+    boolean esAdmin = AccesoFilter.tieneRol(usuarioLogueado, AccesoFilter.ROL_ADMIN);
+    boolean esCliente = AccesoFilter.tieneRol(usuarioLogueado, AccesoFilter.ROL_CLIENTE);
+%>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Communitas Librería</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 
 <!-- TOPBAR -->
 <div class="bg-dark text-light py-1">
     <div class="container d-flex justify-content-between small">
         <span>Bienvenido a Trama</span>
         <div>
-            <a href="pages/Login.jsp" class="text-light text-decoration-none me-3">Ingresar</a>
-            <a href="#" class="text-light text-decoration-none">Registrarse</a>
+            <% if (usuarioLogueado == null) { %>
+                <a href="<%= ctx %>/pages/Login.jsp" class="text-light text-decoration-none">Ingresar</a>
+            <% } else { %>
+                <span class="me-3">Hola, <%= usuarioLogueado.getNombre() %></span>
+                <a href="<%= ctx %>/signin?accion=Salir" class="text-light text-decoration-none">Salir</a>
+            <% } %>
         </div>
     </div>
 </div>
 
 <!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg navbar-info bg-info shadow-sm">
+<nav class="navbar navbar-expand-lg bg-info shadow-sm">
     <div class="container">
-        <a class="navbar-brand fw-bold text-white"
-           href="controlador?menu=Principal">
-            Communitas
-        </a>
+        <a class="navbar-brand fw-bold text-white" href="<%= ctx %>/controlador?menu=Principal">Communitas</a>
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#menuPrincipal">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="menuPrincipal">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       href="controlador?menu=Catalogo">Catálogo</a>
+                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Catalogo">Catálogo</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Local">Locales</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Contacto">Contacto</a></li>
+
+                <% if (esCliente) { %>
+                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Ventas">Mis compras</a></li>
+                <% } %>
+
+                <% if (esAdmin) { %>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">Administración</a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="<%= ctx %>/clientes">Clientes</a></li>
+                        <li><a class="dropdown-item" href="<%= ctx %>/libros">Libros</a></li>
+                    </ul>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       href="controlador?menu=Local">Locales</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       href="controlador?menu=Contacto">Contacto</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       href="controlador?menu=Ventas">Ventas</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white"
-                       href="controlador?menu=Persona&accion=Listar">Clientes</a>
-                </li>
+                <% } %>
             </ul>
         </div>
     </div>
 </nav>
+
+<main class="flex-grow-1">

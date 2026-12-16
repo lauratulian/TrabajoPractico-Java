@@ -17,6 +17,9 @@
 						<h3>Login</h3>
 						<label>Bienvenido a Trama</label>
 					</div>	
+					<% if (request.getAttribute("error") != null) { %>
+    				<div class="alert alert-danger py-2 mt-2"><%= request.getAttribute("error") %></div>
+					<% } %>
 						
 					<div class="form group">
 						<label>Mail:</label>

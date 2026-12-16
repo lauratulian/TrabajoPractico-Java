@@ -30,10 +30,16 @@ public class Signin extends HttpServlet {
 	/**
 	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
 	 */
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// TODO Auto-generated method stub
-		response.sendRedirect("index.jsp");
-	}
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // Cerrar sesion: signin?accion=Salir
+        if ("Salir".equalsIgnoreCase(request.getParameter("accion"))) {
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
+        }
+        response.sendRedirect(request.getContextPath() + "/controlador?menu=Principal");
+    }
 
 	/**
 	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
@@ -63,11 +69,11 @@ public class Signin extends HttpServlet {
                     response.sendRedirect("controlador?menu=Principal");
                 } else {
                     request.setAttribute("error", "Usuario o contraseña incorrectos");
-                    request.getRequestDispatcher("index.jsp").forward(request, response);
+                    request.getRequestDispatcher("pages/Login.jsp").forward(request, response);
                 }
 
             } else {
-                response.sendRedirect("index.jsp");
+            	response.sendRedirect(request.getContextPath() + "/pages/Login.jsp");
             }
 
         } catch (Exception e) {
