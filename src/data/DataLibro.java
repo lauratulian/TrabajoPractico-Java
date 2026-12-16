@@ -355,7 +355,7 @@ public class DataLibro {
 		try {
 			stmt=DbConnector.getInstancia().getConn().
 					prepareStatement(
-							"INSERT into LIBRO(titulo, descripcion, isbn, peso, idioma, fecha_publicacion, cantidad_paginas, stock, precio, categoria, autor, editorial, imagen) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+							"INSERT into libro(titulo, descripcion, isbn, peso, idioma, fecha_publicacion, cantidad_paginas, stock, precio, categoria, autor, editorial, imagen) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 							PreparedStatement.RETURN_GENERATED_KEYS
 							);
 			stmt.setString(1, libro.getTitulo());
@@ -437,16 +437,17 @@ public class DataLibro {
 		}
 	}
 
-	public void remove(Libro libro) {
+	public boolean remove(Libro libro) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE from libro WHERE id_libro=?");
+					prepareStatement("DELETE from libro WHERE id_libro=?");
 			stmt.setInt(1, libro.getId());
 			stmt.executeUpdate();
+			return true;
 		} catch (SQLException e) {
             e.printStackTrace();
+            return false;
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

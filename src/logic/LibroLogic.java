@@ -53,8 +53,8 @@ public class LibroLogic {
 		this.dataLibro.update(libro);
 	}
 	
-	public void delete(Libro libro)
-     {
-          this.dataLibro.remove(libro);
-     }
+	public boolean delete(Libro libro)
+    {
+         return this.dataLibro.remove(libro);
+    }
 }

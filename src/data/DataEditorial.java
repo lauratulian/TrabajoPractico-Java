@@ -116,7 +116,7 @@ public class DataEditorial {
 			rs= stmt.executeQuery();
 			if(rs!=null) {
 				while(rs.next()) {
-					editorial.setId(rs.getInt("id"));
+					editorial.setId(rs.getInt("id_editorial"));
 					editorial.setDescripcion(rs.getString("descripcion"));
 					lib.setEditorial(editorial);
 				}
