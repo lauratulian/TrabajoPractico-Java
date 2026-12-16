@@ -186,16 +186,17 @@ public class DataCategoria {
 		}
 	}
 	
-	public void remove(Categoria categoria) {
+	public boolean remove(Categoria categoria) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE from categoria WHERE id_categoria=?");
+					prepareStatement("DELETE from categoria WHERE id_categoria=?");
 			stmt.setInt(1, categoria.getId());
 			stmt.executeUpdate();
+			return true;
 		} catch (SQLException e) {
             e.printStackTrace();
+            return false;
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

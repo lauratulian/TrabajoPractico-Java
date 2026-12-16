@@ -31,7 +31,8 @@ public class AccesoFilter implements Filter {
     /** Ruta del servlet -> rol necesario para entrar. */
     private static final Map<String, Integer> RUTAS_PROTEGIDAS = Map.of(
             "/clientes", ROL_ADMIN,
-            "/libros", ROL_ADMIN
+            "/libros", ROL_ADMIN,
+            "/categorias", ROL_ADMIN
     );
 
     @Override

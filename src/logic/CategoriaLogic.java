@@ -35,10 +35,16 @@ public class CategoriaLogic {
 		this.dataCategoria.update(categoria);
 	}
 	
-	public void delete(Categoria categoria)
-     {
-          this.dataCategoria.remove(categoria);
-     }
+	public boolean delete(Categoria categoria)
+    {
+         return this.dataCategoria.remove(categoria);
+    }
+	
+	public boolean existeDescripcion(String descripcion, int idExcluir) {
+		Categoria c = this.dataCategoria.getByDesc(descripcion);
+		return c != null && c.getId() != idExcluir;
+	}
+	
 	public void setCategoriaLibro (Categoria cat, Libro lib) {
 		this.dataCategoria.setCategoriaLibro(cat, lib);
 	}

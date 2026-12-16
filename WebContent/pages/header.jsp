@@ -57,6 +57,7 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="<%= ctx %>/clientes">Clientes</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/libros">Libros</a></li>
+                        <li><a class="dropdown-item" href="<%= ctx %>/categorias">Categorías</a></li>
                     </ul>
                 </li>
                 <% } %>

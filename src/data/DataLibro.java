@@ -189,165 +189,77 @@ public class DataLibro {
 	}
 	
 	public LinkedList<Libro> getByCategoria(Categoria categoria) {
-		PreparedStatement stmt = null;
-	    ResultSet rs = null;
-	    LinkedList<Libro> libros = new LinkedList<>();
-		try {
-			stmt=DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT libro.* FROM libro INNER JOIN categoria ON libro.categoria = categoria.id_categoria WHERE categoria.id_categoria = ?;"
-					);
-			stmt.setInt(1, categoria.getId());
-		    rs= stmt.executeQuery();
-		    while (rs != null && rs.next()) {
-				 Libro libro = new Libro();
-		            libro.setId(rs.getInt("id_libro"));
-					libro.setTitulo(rs.getString("titulo"));
-					libro.setDescripcion(rs.getString("descripcion"));
-					libro.setIsbn(rs.getString("isbn"));
-					libro.setPeso(rs.getString("peso"));
-					libro.setIdioma(rs.getString("idioma"));
-					libro.setFecha_publicacion(rs.getObject("fecha_publicacion", LocalDate.class));
-					libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
-					libro.setStock(rs.getInt("stock"));
-					libro.setPrecio(rs.getDouble("precio"));
-					libro.setImagen(rs.getString("imagen"));
-
-					categoria.setId(rs.getInt("categoria"));  
-					libro.setCategoria(categoria);
-					
-					Autor autorToSearch = new Autor();
-					autorToSearch.setId(rs.getInt("autor"));
-					libro.setAutor(autorToSearch);
-					
-					
-					Editorial editorialToSearch = new Editorial();
-					editorialToSearch.setId(rs.getInt("editorial"));
-					libro.setEditorial(editorialToSearch);
-		            
-		            libros.add(libro);
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}finally {
-			try {
-				if(rs!=null) {rs.close();}
-				if(stmt!=null) {stmt.close();}
-				DbConnector.getInstancia().releaseConn();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-		
-		return libros;
+		return listarCon("l.categoria = ?", categoria.getId());
 	}
 	
-	
 	public LinkedList<Libro> getByEditorial(Editorial editorial) {
-		PreparedStatement stmt = null;
-	    ResultSet rs = null;
-	    LinkedList<Libro> libros = new LinkedList<>();
-		try {
-			stmt=DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT libro.* FROM libro INNER JOIN editorial ON libro.editorial = editorial.id_editorial WHERE editorial.id_editorial = ?"
-					);
-			stmt.setInt(1, editorial.getId());
-		    rs= stmt.executeQuery();
-			if(rs!=null && rs.next()) {
-				 Libro libro = new Libro();
-		            
-		            libro.setId(rs.getInt("id_libro"));
-					libro.setTitulo(rs.getString("titulo"));
-					libro.setDescripcion(rs.getString("descripcion"));
-					libro.setIsbn(rs.getString("isbn"));
-					libro.setPeso(rs.getString("peso"));
-					libro.setIdioma(rs.getString("idioma"));
-					libro.setFecha_publicacion(rs.getObject("fecha_publicacion", LocalDate.class));
-					libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
-					libro.setStock(rs.getInt("stock"));
-					libro.setPrecio(rs.getDouble("precio"));
-					libro.setImagen(rs.getString("imagen"));
-					
-					Categoria categoriaToSearch = new Categoria();
-					categoriaToSearch.setId(rs.getInt("categoria"));
-					libro.setCategoria(categoriaToSearch);
-					
-					Autor autorToSearch = new Autor();
-					autorToSearch.setId(rs.getInt("autor"));
-					libro.setAutor(autorToSearch);
-					
-					editorial.setId(rs.getInt("editorial"));  
-					libro.setEditorial(editorial);
-	
-					libros.add(libro);
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}finally {
-			try {
-				if(rs!=null) {rs.close();}
-				if(stmt!=null) {stmt.close();}
-				DbConnector.getInstancia().releaseConn();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-		
-		return libros;
+		return listarCon("l.editorial = ?", editorial.getId());
 	}
 	
 	public LinkedList<Libro> getByAutor(Autor autor) {
+		return listarCon("l.autor = ?", autor.getId());
+	}
+	
+	private LinkedList<Libro> listarCon(String condicion, int id) {
 		PreparedStatement stmt = null;
-	    ResultSet rs = null;
-	    LinkedList<Libro> libros = new LinkedList<>();
+		ResultSet rs = null;
+		LinkedList<Libro> libros = new LinkedList<>();
 		try {
-			stmt=DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT libro.* FROM libro INNER JOIN autor ON libro.autor = autor.id_autor WHERE autor.id_autor = ?"
-					);
-			stmt.setInt(1, autor.getId());
-		    rs= stmt.executeQuery();
-			if(rs!=null && rs.next()) {
-				 Libro libro = new Libro();
-		            
-		            libro.setId(rs.getInt("id_libro"));
-					libro.setTitulo(rs.getString("titulo"));
-					libro.setDescripcion(rs.getString("descripcion"));
-					libro.setIsbn(rs.getString("isbn"));
-					libro.setPeso(rs.getString("peso"));
-					libro.setIdioma(rs.getString("idioma"));
-					libro.setFecha_publicacion(rs.getObject("fecha_publicacion", LocalDate.class));
-					libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
-					libro.setStock(rs.getInt("stock"));
-					libro.setPrecio(rs.getDouble("precio"));
-					libro.setImagen(rs.getString("imagen"));
-				
-					Categoria categoriaToSearch = new Categoria();
-					categoriaToSearch.setId(rs.getInt("categoria"));
-					libro.setCategoria(categoriaToSearch);
-					
-					autor.setId(rs.getInt("autor"));  
-					libro.setAutor(autor);
-					
-					Editorial editorialToSearch = new Editorial();
-					editorialToSearch.setId(rs.getInt("editorial"));
-					libro.setEditorial(editorialToSearch);
-					
-					
-					libros.add(libro);
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT l.*, c.descripcion AS desc_categoria, a.descripcion AS desc_autor, e.descripcion AS desc_editorial "
+					+ "FROM libro l "
+					+ "INNER JOIN categoria c ON l.categoria = c.id_categoria "
+					+ "INNER JOIN autor a ON l.autor = a.id_autor "
+					+ "INNER JOIN editorial e ON l.editorial = e.id_editorial "
+					+ "WHERE " + condicion + " ORDER BY l.titulo");
+			stmt.setInt(1, id);
+			rs = stmt.executeQuery();
+			while (rs.next()) {
+				Libro libro = new Libro();
+				libro.setId(rs.getInt("id_libro"));
+				libro.setTitulo(rs.getString("titulo"));
+				libro.setDescripcion(rs.getString("descripcion"));
+				libro.setIsbn(rs.getString("isbn"));
+				libro.setPeso(rs.getString("peso"));
+				libro.setIdioma(rs.getString("idioma"));
+				libro.setFecha_publicacion(rs.getObject("fecha_publicacion", LocalDate.class));
+				libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
+				libro.setStock(rs.getInt("stock"));
+				libro.setPrecio(rs.getDouble("precio"));
+				libro.setImagen(rs.getString("imagen"));
+
+				Categoria categoria = new Categoria();
+				categoria.setId(rs.getInt("categoria"));
+				categoria.setDescripcion(rs.getString("desc_categoria"));
+				libro.setCategoria(categoria);
+
+				Autor autor = new Autor();
+				autor.setId(rs.getInt("autor"));
+				autor.setDescripcion(rs.getString("desc_autor"));
+				libro.setAutor(autor);
+
+				Editorial editorial = new Editorial();
+				editorial.setId(rs.getInt("editorial"));
+				editorial.setDescripcion(rs.getString("desc_editorial"));
+				libro.setEditorial(editorial);
+
+				libros.add(libro);
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
-		}finally {
+		} finally {
 			try {
-				if(rs!=null) {rs.close();}
-				if(stmt!=null) {stmt.close();}
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
 				DbConnector.getInstancia().releaseConn();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
 		}
-		
 		return libros;
-	}
+	}	
+	
+	
 	
 	public void add(Libro libro) {
 		PreparedStatement stmt= null;
