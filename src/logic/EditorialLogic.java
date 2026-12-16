@@ -36,10 +36,15 @@ public class EditorialLogic {
 		this.dataEditorial.update(editorial);
 	}
 	
-	public void delete(Editorial editorial)
+	public boolean delete(Editorial editorial)
     {
-        this.dataEditorial.remove(editorial);
+        return this.dataEditorial.remove(editorial);
     }
+	
+	public boolean existeDescripcion(String descripcion, int idExcluir) {
+		Editorial encontrado = this.dataEditorial.getByDesc(descripcion);
+		return encontrado != null && encontrado.getId() != idExcluir;
+	}
 	
 	public void setEditorialLibro (Editorial edit, Libro lib) {
 		this.dataEditorial.setEditorialLibro(edit, lib);

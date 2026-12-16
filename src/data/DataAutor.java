@@ -187,16 +187,17 @@ public class DataAutor {
 		}
 	}
 	
-	public void remove(Autor autor) {
+	public boolean remove(Autor autor) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE from autor where id_autor=?");
+					prepareStatement("DELETE from autor WHERE id_autor=?");
 			stmt.setInt(1, autor.getId());
 			stmt.executeUpdate();
+			return true;
 		} catch (SQLException e) {
             e.printStackTrace();
+            return false;
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

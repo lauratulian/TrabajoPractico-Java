@@ -32,7 +32,9 @@ public class AccesoFilter implements Filter {
     private static final Map<String, Integer> RUTAS_PROTEGIDAS = Map.of(
             "/clientes", ROL_ADMIN,
             "/libros", ROL_ADMIN,
-            "/categorias", ROL_ADMIN
+            "/categorias", ROL_ADMIN,
+            "/autores", ROL_ADMIN,
+            "/editoriales", ROL_ADMIN
     );
 
     @Override

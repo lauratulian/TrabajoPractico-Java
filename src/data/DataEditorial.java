@@ -188,16 +188,17 @@ public class DataEditorial {
 		}
 	}
 	
-	public void remove(Editorial editorial) {
+	public boolean remove(Editorial editorial) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE from editorial WHERE id_editorial=?");
+					prepareStatement("DELETE from editorial WHERE id_editorial=?");
 			stmt.setInt(1, editorial.getId());
 			stmt.executeUpdate();
+			return true;
 		} catch (SQLException e) {
             e.printStackTrace();
+            return false;
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

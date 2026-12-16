@@ -36,10 +36,15 @@ public class AutorLogic {
 		this.dataAutor.update(autor);
 	}
 	
-	public void delete(Autor autor)
+	public boolean delete(Autor autor)
     {
-        this.dataAutor.remove(autor);
+        return this.dataAutor.remove(autor);
     }
+	
+	public boolean existeDescripcion(String descripcion, int idExcluir) {
+		Autor encontrado = this.dataAutor.getByDesc(descripcion);
+		return encontrado != null && encontrado.getId() != idExcluir;
+	}
 	
 	public void setAutorLibro (Autor autor, Libro lib) {
 		this.dataAutor.setAutorLibro(autor, lib);

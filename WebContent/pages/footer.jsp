@@ -3,7 +3,7 @@
     <div class="container py-4">
         <div class="row">
             <div class="col-md-6 small">
-                <p class="mb-1 fw-bold">Communitas Librería</p>
+                <p class="mb-1 fw-bold">Trama Librería</p>
                 <p class="mb-0">Todos los derechos reservados © 2026</p>
             </div>
             <div class="col-md-6 text-md-end small">
