@@ -48,5 +48,10 @@ public class CategoriaLogic {
 	public void setCategoriaLibro (Categoria cat, Libro lib) {
 		this.dataCategoria.setCategoriaLibro(cat, lib);
 	}
+	
+    public LinkedList<Categoria> getConLibros()
+    {
+        return this.dataCategoria.getConLibros();
+    }
 
 }

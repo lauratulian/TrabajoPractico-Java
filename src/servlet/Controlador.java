@@ -34,7 +34,8 @@ public class Controlador extends HttpServlet {
             throws ServletException, IOException {
 
         if ("Principal".equals(menu)) {
-            request.setAttribute("libros", libroLogic.getAll());
+            request.setAttribute("libros", libroLogic.getNovedades());
+            request.setAttribute("categorias", categoriaLogic.getConLibros());
             request.getRequestDispatcher("pages/Principal.jsp").forward(request, response);
             return;
         }

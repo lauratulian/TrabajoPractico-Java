@@ -192,18 +192,22 @@ public class DataLibro {
 	}
 	
 	public LinkedList<Libro> getByCategoria(Categoria categoria) {
-		return listarCon("l.categoria = ?", categoria.getId());
+		return listarCon("WHERE l.categoria = ? ORDER BY l.titulo", categoria.getId());
 	}
-	
+
 	public LinkedList<Libro> getByEditorial(Editorial editorial) {
-		return listarCon("l.editorial = ?", editorial.getId());
+		return listarCon("WHERE l.editorial = ? ORDER BY l.titulo", editorial.getId());
 	}
-	
+
 	public LinkedList<Libro> getByAutor(Autor autor) {
-		return listarCon("l.autor = ?", autor.getId());
+		return listarCon("WHERE l.autor = ? ORDER BY l.titulo", autor.getId());
+	}
+
+	public LinkedList<Libro> getNovedades(int cantidad) {
+		return listarCon("ORDER BY l.id_libro DESC LIMIT ?", cantidad);
 	}
 	
-	private LinkedList<Libro> listarCon(String condicion, int id) {
+	private LinkedList<Libro> listarCon(String filtro, int parametro) {
 		PreparedStatement stmt = null;
 		ResultSet rs = null;
 		LinkedList<Libro> libros = new LinkedList<>();
@@ -214,8 +218,8 @@ public class DataLibro {
 					+ "INNER JOIN categoria c ON l.categoria = c.id_categoria "
 					+ "INNER JOIN autor a ON l.autor = a.id_autor "
 					+ "INNER JOIN editorial e ON l.editorial = e.id_editorial "
-					+ "WHERE " + condicion + " ORDER BY l.titulo");
-			stmt.setInt(1, id);
+					+ filtro);
+			stmt.setInt(1, parametro);
 			rs = stmt.executeQuery();
 			while (rs.next()) {
 				Libro libro = new Libro();

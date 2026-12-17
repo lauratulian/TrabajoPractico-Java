@@ -13,6 +13,7 @@
     String ctx = request.getContextPath();
 %>
 <jsp:include page="header.jsp"/>
+<jsp:include page="menuAdmin.jsp"><jsp:param name="activo" value="ventas"/></jsp:include>
 
 <div class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -62,7 +63,7 @@
                     </td>
                     <td class="text-center"><%= p.getCantidadLibros() %></td>
                     <td class="text-end"><%= Formato.moneda(p.getTotal()) %></td>
-                    <td><span class="badge bg-<%= Formato.colorEstado(p.getEstado()) %>"><%= p.getEstado() %></span></td>
+                    <td><span class="estado <%= Formato.claseEstado(p.getEstado()) %>"><%= Formato.nombreEstado(p.getEstado()) %></span></td>
                     <td class="text-end">
                         <a class="btn btn-outline-dark btn-sm" href="<%= ctx %>/ventas?id=<%= p.getId() %>">Gestionar</a>
                     </td>
@@ -74,4 +75,5 @@
     <% } %>
 </div>
 
+<jsp:include page="finAdmin.jsp"/>
 <jsp:include page="footer.jsp"/>

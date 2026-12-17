@@ -38,7 +38,7 @@
                     <td><%= Formato.fecha(p.getFechaPedido()) %></td>
                     <td class="text-center"><%= p.getCantidadLibros() %></td>
                     <td class="text-end"><%= Formato.moneda(p.getTotal()) %></td>
-                    <td><span class="badge bg-<%= Formato.colorEstado(p.getEstado()) %>"><%= p.getEstado() %></span></td>
+					<td><span class="estado <%= Formato.claseEstado(p.getEstado()) %>"><%= Formato.nombreEstado(p.getEstado()) %></span></td>
                     <td class="text-end">
                         <a class="btn btn-outline-dark btn-sm" href="<%= ctx %>/mis-pedidos?id=<%= p.getId() %>">Ver detalle</a>
                     </td>

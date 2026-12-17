@@ -42,4 +42,15 @@ public class Formato {
 		}
 		return "-";
 	}
+	
+	public static String claseEstado(String estado) {
+		return (estado == null) ? "estado-cancelado" : "estado-" + estado.toLowerCase();
+	}
+
+	public static String nombreEstado(String estado) {
+		if (estado == null || estado.isEmpty()) {
+			return "-";
+		}
+		return estado.charAt(0) + estado.substring(1).toLowerCase();
+	}
 }

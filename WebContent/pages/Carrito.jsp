@@ -1,18 +1,22 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.ItemCarrito" %>
+<%@ page import="entities.Libro" %>
 <%@ page import="java.util.LinkedList" %>
 <%@ page import="util.Formato" %>
+<%@ page import="util.Html" %>
 <%
     LinkedList<ItemCarrito> carrito = (LinkedList<ItemCarrito>) session.getAttribute("carrito");
     double total = (Double) request.getAttribute("total");
     String aviso = (String) request.getAttribute("aviso");
     String ctx = request.getContextPath();
+    int cantidadLibros = 0;
+    if (carrito != null) {
+        for (ItemCarrito i : carrito) { cantidadLibros += i.getCantidad(); }
+    }
 %>
 <jsp:include page="header.jsp"/>
 
-<div class="container my-4">
-    <h3 class="mb-3">Tu carrito</h3>
-
+<div class="container my-5">
     <jsp:include page="mensaje.jsp"/>
 
     <% if (aviso != null) { %>
@@ -20,87 +24,91 @@
     <% } %>
 
     <% if (carrito == null || carrito.isEmpty()) { %>
-        <div class="alert alert-light border">
-            Tu carrito está vacío.
-            <a href="<%= ctx %>/controlador?menu=Catalogo">Ver el catálogo</a>
+        <div class="text-center py-5">
+            <h1 class="h3 mb-2">Tu carrito está vacío</h1>
+            <p class="text-muted mb-4">Agregá libros desde el catálogo y aparecen acá.</p>
+            <a href="<%= ctx %>/controlador?menu=Catalogo" class="btn btn-primary btn-lg btn-flecha">Explorá el catálogo</a>
         </div>
     <% } else { %>
-    <div class="row g-4">
+    <div class="row g-5">
         <div class="col-lg-8">
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Libro</th>
-                            <th class="text-end">Precio</th>
-                            <th style="width: 170px;">Cantidad</th>
-                            <th class="text-end">Subtotal</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% for (ItemCarrito item : carrito) { %>
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <% if (item.getLibro().getImagen() != null) { %>
-                                        <img src="<%= ctx %>/<%= item.getLibro().getImagen() %>" alt=""
-                                             class="me-3 rounded" style="height: 60px; width: 42px; object-fit: cover;">
-                                    <% } %>
-                                    <div>
-                                        <div class="fw-semibold"><%= item.getLibro().getTitulo() %></div>
-                                        <div class="small text-muted"><%= item.getLibro().getAutor().getDescripcion() %></div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="text-end"><%= Formato.moneda(item.getLibro().getPrecio()) %></td>
-                            <td>
-                                <form action="<%= ctx %>/carrito" method="post" class="d-flex gap-1">
-                                    <input type="hidden" name="accion" value="Actualizar">
-                                    <input type="hidden" name="id" value="<%= item.getLibro().getId() %>">
-                                    <input type="number" name="cantidad" value="<%= item.getCantidad() %>"
-                                           min="1" max="<%= item.getLibro().getStock() %>"
-                                           class="form-control form-control-sm" style="width: 70px;">
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Actualizar</button>
-                                </form>
-                            </td>
-                            <td class="text-end"><%= Formato.moneda(item.getSubtotal()) %></td>
-                            <td class="text-end">
-                                <form action="<%= ctx %>/carrito" method="post" class="m-0">
-                                    <input type="hidden" name="accion" value="Quitar">
-                                    <input type="hidden" name="id" value="<%= item.getLibro().getId() %>">
-                                    <button type="submit" class="btn btn-link text-danger btn-sm">Quitar</button>
-                                </form>
-                            </td>
-                        </tr>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
+            <h1 class="h3 mb-1">Tu carrito</h1>
+            <p class="text-muted mb-2"><%= cantidadLibros %> <%= cantidadLibros == 1 ? "libro" : "libros" %></p>
 
-            <form action="<%= ctx %>/carrito" method="post" onsubmit="return confirm('¿Vaciar el carrito?');">
-                <input type="hidden" name="accion" value="Vaciar">
-                <button type="submit" class="btn btn-outline-danger btn-sm">Vaciar carrito</button>
-                <a href="<%= ctx %>/controlador?menu=Catalogo" class="btn btn-link btn-sm">Seguir comprando</a>
-            </form>
+            <% for (ItemCarrito item : carrito) {
+                Libro lib = item.getLibro();
+                boolean hayMas = item.getCantidad() < lib.getStock();
+            %>
+            <div class="item-carrito">
+                <div class="tapa-libro">
+                    <% if (lib.getImagen() != null) { %>
+                        <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="">
+                    <% } else { %>
+                        <div class="tapa-generada tapa-<%= lib.getId() % 3 %>">
+                            <span class="titulo"><%= Html.escapar(lib.getTitulo()) %></span>
+                            <span class="autor"></span>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div>
+                    <div class="fw-semibold"><%= Html.escapar(lib.getTitulo()) %></div>
+                    <div class="small text-muted mb-1">
+                        <%= Html.escapar(lib.getAutor().getDescripcion()) %> · <%= Formato.moneda(lib.getPrecio()) %> c/u
+                    </div>
+                    <form action="<%= ctx %>/carrito" method="post" class="m-0">
+                        <input type="hidden" name="accion" value="Quitar">
+                        <input type="hidden" name="id" value="<%= lib.getId() %>">
+                        <button type="submit" class="link-quitar">Quitar</button>
+                    </form>
+                </div>
+
+                <div class="selector-cantidad" aria-label="Cantidad de <%= Html.escapar(lib.getTitulo()) %>">
+                    <form action="<%= ctx %>/carrito" method="post">
+                        <input type="hidden" name="accion" value="Actualizar">
+                        <input type="hidden" name="id" value="<%= lib.getId() %>">
+                        <input type="hidden" name="cantidad" value="<%= item.getCantidad() - 1 %>">
+                        <button type="submit" aria-label="Uno menos" <%= item.getCantidad() <= 1 ? "disabled" : "" %>>−</button>
+                    </form>
+                    <span class="valor"><%= item.getCantidad() %></span>
+                    <form action="<%= ctx %>/carrito" method="post">
+                        <input type="hidden" name="accion" value="Actualizar">
+                        <input type="hidden" name="id" value="<%= lib.getId() %>">
+                        <input type="hidden" name="cantidad" value="<%= item.getCantidad() + 1 %>">
+                        <button type="submit" aria-label="Uno más" <%= hayMas ? "" : "disabled" %>
+                                title="<%= hayMas ? "" : "No hay más stock" %>">+</button>
+                    </form>
+                </div>
+
+                <div class="subtotal"><%= Formato.moneda(item.getSubtotal()) %></div>
+            </div>
+            <% } %>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <a href="<%= ctx %>/controlador?menu=Catalogo">Seguir comprando</a>
+                <form action="<%= ctx %>/carrito" method="post" class="m-0" onsubmit="return confirm('¿Vaciar el carrito?');">
+                    <input type="hidden" name="accion" value="Vaciar">
+                    <button type="submit" class="link-quitar">Vaciar carrito</button>
+                </form>
+            </div>
         </div>
 
         <div class="col-lg-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Resumen</h5>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Envío</span><span class="text-success">Gratis</span>
-                    </div>
-                    <hr>
-                    <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
-                        <span>Total</span><span><%= Formato.moneda(total) %></span>
-                    </div>
-                    <a href="<%= ctx %>/compra" class="btn btn-info text-white w-100">Continuar con la compra</a>
-                    <% if (session.getAttribute("usuario") == null) { %>
-                        <p class="small text-muted mt-2 mb-0">Te vamos a pedir que inicies sesión para terminar la compra.</p>
-                    <% } %>
+            <div class="panel-resumen">
+                <h2 class="h5 mb-3">Resumen</h2>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span><span><%= Formato.moneda(total) %></span>
                 </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Envío</span><span class="fw-semibold" style="color: #2F7D5B;">Gratis</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mb-4">
+                    <span class="fw-semibold">Total</span><span class="h4 mb-0"><%= Formato.moneda(total) %></span>
+                </div>
+                <a href="<%= ctx %>/compra" class="btn btn-primary btn-lg w-100 btn-flecha justify-content-center">Continuar con la compra</a>
+                <% if (session.getAttribute("usuario") == null) { %>
+                    <p class="small text-muted mt-3 mb-0">Te vamos a pedir que ingreses con tu cuenta para terminar la compra.</p>
+                <% } %>
             </div>
         </div>
     </div>

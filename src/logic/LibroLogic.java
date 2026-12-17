@@ -56,4 +56,9 @@ public class LibroLogic {
     {
          return this.dataLibro.remove(libro);
     }
+	
+    public LinkedList<Libro> getNovedades()
+    {
+        return this.dataLibro.getNovedades(8);
+    }
 }

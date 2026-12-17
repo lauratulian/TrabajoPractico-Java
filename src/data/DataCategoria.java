@@ -207,4 +207,35 @@ public class DataCategoria {
             }
 		}
 	}
+	
+	public LinkedList<Categoria> getConLibros() {
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+		LinkedList<Categoria> categorias = new LinkedList<>();
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT c.id_categoria, c.descripcion, COUNT(l.id_libro) AS cantidad "
+					+ "FROM categoria c INNER JOIN libro l ON l.categoria = c.id_categoria "
+					+ "GROUP BY c.id_categoria, c.descripcion ORDER BY c.descripcion");
+			rs = stmt.executeQuery();
+			while (rs.next()) {
+				Categoria c = new Categoria();
+				c.setId(rs.getInt("id_categoria"));
+				c.setDescripcion(rs.getString("descripcion"));
+				c.setCantidadLibros(rs.getInt("cantidad"));
+				categorias.add(c);
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataCategoria.getConLibros", e);
+		} finally {
+			try {
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return categorias;
+	}
 }

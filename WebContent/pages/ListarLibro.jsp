@@ -1,50 +1,81 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.Libro" %>
 <%@ page import="java.util.LinkedList" %>
+<%@ page import="util.Formato" %>
+<%@ page import="util.Html" %>
 <%
     LinkedList<Libro> libros = (LinkedList<Libro>) request.getAttribute("libros");
     String ctx = request.getContextPath();
+    final int STOCK_BAJO = 3;
+    int conStockBajo = 0;
+    for (Libro l : libros) {
+        if (l.getStock() <= STOCK_BAJO) { conStockBajo++; }
+    }
 %>
 <jsp:include page="header.jsp"/>
+<jsp:include page="menuAdmin.jsp"><jsp:param name="activo" value="libros"/></jsp:include>
 
 <div class="container my-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Libros</h3>
-        <a class="btn btn-primary" href="<%= ctx %>/libros?accion=Nuevo">+ Nuevo libro</a>
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h1 class="h3 mb-0">Libros</h1>
+        <a class="btn btn-primary btn-flecha" href="<%= ctx %>/libros?accion=Nuevo">Nuevo libro</a>
     </div>
+    <p class="text-muted mb-4">
+        <%= libros.size() %> <%= libros.size() == 1 ? "libro" : "libros" %>
+        <% if (conStockBajo > 0) { %> · <%= conStockBajo %> con poco o nada de stock<% } %>
+    </p>
 
     <jsp:include page="mensaje.jsp"/>
 
+    <% if (libros.isEmpty()) { %>
+        <div class="alert alert-light border">Todavía no cargaste libros. Empezá con "Nuevo libro".</div>
+    <% } else { %>
+
+    <label for="buscarLibro" class="visually-hidden">Buscar libro</label>
+    <input type="search" id="buscarLibro" class="form-control buscador mb-3"
+           placeholder="Buscar por título, autor, editorial o ISBN">
+
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
+        <table class="table align-middle" id="tablaLibros">
+            <thead>
                 <tr>
-                    <th></th>
-                    <th>Título</th>
-                    <th>Autor</th>
-                    <th>Editorial</th>
+                    <th>Libro</th>
                     <th>Categoría</th>
                     <th class="text-end">Precio</th>
-                    <th class="text-end">Stock</th>
+                    <th>Stock</th>
                     <th class="text-end">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                <% for (Libro lib : libros) { %>
-                <tr>
-                    <td style="width: 60px;">
-                        <% if (lib.getImagen() != null) { %>
-                            <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="" class="img-thumbnail" style="max-height: 60px;">
-                        <% } %>
+                <% for (Libro lib : libros) {
+                    String texto = (lib.getTitulo() + " " + lib.getAutor().getDescripcion() + " "
+                            + lib.getEditorial().getDescripcion() + " " + (lib.getIsbn() != null ? lib.getIsbn() : "")).toLowerCase();
+                %>
+                <tr data-buscar="<%= Html.escapar(texto) %>">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="mini-tapa tapa-<%= lib.getId() % 3 %>">
+                                <% if (lib.getImagen() != null) { %>
+                                    <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="">
+                                <% } %>
+                            </div>
+                            <div>
+                                <div class="fw-semibold"><%= Html.escapar(lib.getTitulo()) %></div>
+                                <small class="text-muted"><%= Html.escapar(lib.getAutor().getDescripcion()) %> · <%= Html.escapar(lib.getEditorial().getDescripcion()) %></small>
+                            </div>
+                        </div>
                     </td>
-                    <td><%= lib.getTitulo() %></td>
-                    <td><%= lib.getAutor().getDescripcion() %></td>
-                    <td><%= lib.getEditorial().getDescripcion() %></td>
-                    <td><%= lib.getCategoria().getDescripcion() %></td>
-                    <td class="text-end">$ <%= String.format("%,.2f", lib.getPrecio()) %></td>
-                    <td class="text-end">
-                        <span class="badge <%= lib.getStock() == 0 ? "bg-danger" : "bg-secondary" %>"><%= lib.getStock() %></span>
+                    <td><%= Html.escapar(lib.getCategoria().getDescripcion()) %></td>
+                    <td class="text-end text-nowrap"><%= Formato.moneda(lib.getPrecio()) %></td>
+                    <td>
+                        <% if (lib.getStock() == 0) { %>
+                            <span class="stock stock-cero">Sin stock</span>
+                        <% } else if (lib.getStock() <= STOCK_BAJO) { %>
+                            <span class="stock stock-bajo"><%= lib.getStock() %> · stock bajo</span>
+                        <% } else { %>
+                            <span class="stock stock-ok"><%= lib.getStock() %> unidades</span>
+                        <% } %>
                     </td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-warning btn-sm"
@@ -61,6 +92,23 @@
             </tbody>
         </table>
     </div>
+    <p id="sinResultados" class="text-muted d-none">No hay libros que coincidan con la búsqueda.</p>
+
+    <script>
+        // Filtra las filas en el navegador, sin volver a consultar al servidor
+        document.getElementById('buscarLibro').addEventListener('input', function () {
+            var texto = this.value.trim().toLowerCase();
+            var visibles = 0;
+            document.querySelectorAll('#tablaLibros tbody tr').forEach(function (fila) {
+                var coincide = fila.dataset.buscar.indexOf(texto) !== -1;
+                fila.classList.toggle('d-none', !coincide);
+                if (coincide) { visibles++; }
+            });
+            document.getElementById('sinResultados').classList.toggle('d-none', visibles > 0);
+        });
+    </script>
+    <% } %>
 </div>
 
+<jsp:include page="finAdmin.jsp"/>
 <jsp:include page="footer.jsp"/>

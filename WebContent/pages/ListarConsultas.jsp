@@ -12,6 +12,7 @@
     String ctx = request.getContextPath();
 %>
 <jsp:include page="header.jsp"/>
+<jsp:include page="menuAdmin.jsp"><jsp:param name="activo" value="consultas"/></jsp:include>
 
 <div class="container my-4">
     <h3 class="mb-3">Consultas recibidas</h3>
@@ -84,4 +85,5 @@
     <% } %>
 </div>
 
+<jsp:include page="finAdmin.jsp"/>
 <jsp:include page="footer.jsp"/>
