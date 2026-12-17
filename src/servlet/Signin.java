@@ -63,10 +63,17 @@ public class Signin extends HttpServlet {
                 Persona personaLogin = ctrl.validate(persona);
 
                 if (personaLogin != null) {
-                    HttpSession session = request.getSession(true);
-                    session.setAttribute("usuario", personaLogin);
+                	 HttpSession session = request.getSession(true);
+                     request.changeSessionId();
+                     session.setAttribute("usuario", personaLogin);
 
-                    response.sendRedirect("controlador?menu=Principal");
+                     String volverA = (String) session.getAttribute("volverA");
+                     if (volverA != null) {
+                         session.removeAttribute("volverA");
+                         response.sendRedirect(volverA);
+                     } else {
+                         response.sendRedirect(request.getContextPath() + "/controlador?menu=Principal");
+                     }
                 } else {
                     request.setAttribute("error", "Usuario o contraseña incorrectos");
                     request.getRequestDispatcher("pages/Login.jsp").forward(request, response);

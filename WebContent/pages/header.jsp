@@ -55,13 +55,15 @@
                 <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Contacto">Contacto</a></li>
 
                 <% if (esCliente) { %>
-                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Ventas">Mis compras</a></li>
+                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/mis-pedidos">Mis compras</a></li>
                 <% } %>
 
                 <% if (esAdmin) { %>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">Administración</a>
                     <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="<%= ctx %>/ventas">Ventas</a></li>
+                        <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/clientes">Clientes</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/libros">Libros</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/categorias">Categorías</a></li>

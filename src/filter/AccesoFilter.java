@@ -16,26 +16,23 @@ import javax.servlet.http.HttpSession;
 import entities.Persona;
 import entities.Rol;
 
-/**
- * Filtro que se ejecuta antes de cada pedido al sitio.
- * 1) Pone UTF-8 para que los formularios acepten acentos y la ñ.
- * 2) Controla los niveles de acceso: invitado, cliente (rol 2) y usuario avanzado (rol 1).
- * Para proteger un servlet nuevo alcanza con agregar su ruta a RUTAS_PROTEGIDAS.
- */
 @WebFilter("/*")
 public class AccesoFilter implements Filter {
 
     public static final int ROL_ADMIN = 1;
     public static final int ROL_CLIENTE = 2;
 
-    /** Ruta del servlet -> rol necesario para entrar. */
-    private static final Map<String, Integer> RUTAS_PROTEGIDAS = Map.of(
-            "/clientes", ROL_ADMIN,
-            "/libros", ROL_ADMIN,
-            "/categorias", ROL_ADMIN,
-            "/autores", ROL_ADMIN,
-            "/editoriales", ROL_ADMIN,
-            "/roles", ROL_ADMIN
+    private static final Map<String, Integer> RUTAS_PROTEGIDAS = Map.ofEntries(
+            Map.entry("/clientes", ROL_ADMIN),
+            Map.entry("/libros", ROL_ADMIN),
+            Map.entry("/categorias", ROL_ADMIN),
+            Map.entry("/autores", ROL_ADMIN),
+            Map.entry("/editoriales", ROL_ADMIN),
+            Map.entry("/consultas", ROL_ADMIN),
+            Map.entry("/roles", ROL_ADMIN),
+            Map.entry("/ventas", ROL_ADMIN),
+            Map.entry("/compra", ROL_CLIENTE),
+            Map.entry("/mis-pedidos", ROL_CLIENTE)
     );
 
     @Override
@@ -53,7 +50,13 @@ public class AccesoFilter implements Filter {
             Persona usuario = getUsuario(request);
 
             if (usuario == null) {
-                // Invitado: lo mandamos a iniciar sesion
+                if ("GET".equals(request.getMethod())) {
+                    String destino = request.getRequestURI();
+                    if (request.getQueryString() != null) {
+                        destino += "?" + request.getQueryString();
+                    }
+                    request.getSession().setAttribute("volverA", destino);
+                }
                 response.sendRedirect(request.getContextPath() + "/pages/Login.jsp");
                 return;
             }

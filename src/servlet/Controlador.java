@@ -13,8 +13,6 @@ import entities.Autor;
 import entities.Categoria;
 import entities.Editorial;
 import entities.Libro;
-import entities.Persona;
-import filter.AccesoFilter;
 import logic.AutorLogic;
 import logic.CategoriaLogic;
 import logic.EditorialLogic;
@@ -46,16 +44,6 @@ public class Controlador extends HttpServlet {
 
         if ("Local".equals(menu)) {
             request.getRequestDispatcher("pages/Local.jsp").forward(request, response);
-            return;
-        }
-
-        if ("Ventas".equals(menu)) {
-            Persona usuario = AccesoFilter.getUsuario(request);
-            if (!AccesoFilter.tieneRol(usuario, AccesoFilter.ROL_CLIENTE)) {
-                response.sendRedirect(request.getContextPath() + "/pages/AccesoDenegado.jsp");
-                return;
-            }
-            request.getRequestDispatcher("pages/Ventas.jsp").forward(request, response);
             return;
         }
 
