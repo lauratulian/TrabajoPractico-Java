@@ -39,11 +39,6 @@ public class Controlador extends HttpServlet {
             return;
         }
 
-        if ("Contacto".equals(menu)) {
-            request.getRequestDispatcher("pages/Contacto.jsp").forward(request, response);
-            return;
-        }
-
         if ("Local".equals(menu)) {
             request.setAttribute("librerias", libreriaLogic.getAll());
             request.getRequestDispatcher("pages/Local.jsp").forward(request, response);

@@ -52,7 +52,7 @@
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Catalogo">Catálogo</a></li>
                 <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Local">Locales</a></li>
-                <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/controlador?menu=Contacto">Contacto</a></li>
+				<li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/contacto">Contacto</a></li>
 
                 <% if (esCliente) { %>
                 <li class="nav-item"><a class="nav-link text-white" href="<%= ctx %>/mis-pedidos">Mis compras</a></li>
@@ -71,6 +71,8 @@
                         <li><a class="dropdown-item" href="<%= ctx %>/editoriales">Editoriales</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/roles">Roles</a></li>
                         <li><a class="dropdown-item" href="<%= ctx %>/librerias">Locales</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="<%= ctx %>/consultas">Consultas</a></li>
                     </ul>
                 </li>
                 <% } %>
