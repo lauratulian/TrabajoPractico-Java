@@ -3,7 +3,6 @@ package logic;
 import java.util.LinkedList;
 
 import data.DataEditorial;
-import entities.Categoria;
 import entities.Editorial;
 import entities.Libro;
 

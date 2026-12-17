@@ -3,6 +3,7 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
@@ -29,8 +30,7 @@ public class DataCategoria {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
-			
+			throw new DataAccessException("Error en DataCategoria.getAll", e);
 		} finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -61,7 +61,7 @@ public class DataCategoria {
 				categoria.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataCategoria.getById", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -91,7 +91,7 @@ public class DataCategoria {
 				categoria.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataCategoria.getByDesc", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -121,7 +121,7 @@ public class DataCategoria {
 				}
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataCategoria.setCategoriaLibro", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -152,7 +152,7 @@ public class DataCategoria {
 
 			
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataCategoria.add", e);
 		} finally {
             try {
                 if(keyResultSet!=null)keyResultSet.close();
@@ -175,7 +175,7 @@ public class DataCategoria {
 			stmt.setInt(2, categoria.getId());
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataCategoria.update", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -194,9 +194,10 @@ public class DataCategoria {
 			stmt.setInt(1, categoria.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-            e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
             return false;
+		} catch (SQLException e) {
+            throw new DataAccessException("Error en DataCategoria.remove", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

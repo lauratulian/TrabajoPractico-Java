@@ -3,11 +3,10 @@ package logic;
 import java.util.LinkedList;
 
 import data.DataLibro;
-
-import entities.Libro;
-import entities.Categoria;
 import entities.Autor;
+import entities.Categoria;
 import entities.Editorial;
+import entities.Libro;
 
 public class LibroLogic {
 	

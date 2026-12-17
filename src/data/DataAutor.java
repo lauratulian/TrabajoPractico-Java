@@ -3,11 +3,12 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
-import entities.Libro;
 import entities.Autor;
+import entities.Libro;
 
 public class DataAutor {
 	
@@ -29,8 +30,7 @@ public class DataAutor {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
-			
+			throw new DataAccessException("Error en DataAutor.getAll", e);
 		} finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -61,7 +61,7 @@ public class DataAutor {
 				autor.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataAutor.getById", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -91,7 +91,7 @@ public class DataAutor {
 				autor.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataAutor.getByDesc", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -122,7 +122,7 @@ public class DataAutor {
 				}
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataAutor.setAutorLibro", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -153,7 +153,7 @@ public class DataAutor {
 
 			
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataAutor.add", e);
 		} finally {
             try {
                 if(keyResultSet!=null)keyResultSet.close();
@@ -176,7 +176,7 @@ public class DataAutor {
 			stmt.setInt(2, autor.getId());
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataAutor.update", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -195,9 +195,10 @@ public class DataAutor {
 			stmt.setInt(1, autor.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-            e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
             return false;
+		} catch (SQLException e) {
+            throw new DataAccessException("Error en DataAutor.remove", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

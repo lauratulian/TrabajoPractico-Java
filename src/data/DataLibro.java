@@ -3,12 +3,15 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.LinkedList;
 
-import entities.*;
-import logic.CategoriaLogic;
+import entities.Autor;
+import entities.Categoria;
+import entities.Editorial;
+import entities.Libro;
 
 public class DataLibro {
 	
@@ -59,8 +62,7 @@ public class DataLibro {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
-			
+			throw new DataAccessException("Error en DataLibro.getAll", e);
 		} finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -118,7 +120,7 @@ public class DataLibro {
 				
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibro.getById", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -175,7 +177,7 @@ public class DataLibro {
 				
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibro.getByTitulo", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -247,7 +249,7 @@ public class DataLibro {
 				libros.add(libro);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibro.listarCon", e);
 		} finally {
 			try {
 				if (rs != null) rs.close();
@@ -258,9 +260,7 @@ public class DataLibro {
 			}
 		}
 		return libros;
-	}	
-	
-	
+	}
 	
 	public void add(Libro libro) {
 		PreparedStatement stmt= null;
@@ -303,7 +303,7 @@ public class DataLibro {
             
 
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataLibro.add", e);
 		} finally {
             try {
                 if(keyResultSet!=null)keyResultSet.close();
@@ -339,7 +339,7 @@ public class DataLibro {
 			
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataLibro.update", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -358,9 +358,10 @@ public class DataLibro {
 			stmt.setInt(1, libro.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-            e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
             return false;
+		} catch (SQLException e) {
+            throw new DataAccessException("Error en DataLibro.remove", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -370,29 +371,4 @@ public class DataLibro {
             }
 		}
 	}
-	
-	public void actualizarStock(Libro libroToSearch, int cantidad) {
-	    Libro libro = this.getById(libroToSearch.getId());
-	    
-	    if (libro != null) {
-	        int stockActual = libro.getStock();
-	        int nuevoStock = stockActual - cantidad;
-	        
-	        try {
-	            PreparedStatement stmt = DbConnector.getInstancia().getConn().prepareStatement(
-	                    "UPDATE libro SET stock = ? WHERE id_libro = ?"
-	            );
-	            stmt.setInt(1, nuevoStock);
-	            stmt.setInt(2, libroToSearch.getId());
-	            stmt.executeUpdate();
-	            stmt.close();
-	            DbConnector.getInstancia().releaseConn();
-	            
-	            libro.setStock(nuevoStock);
-	        } catch (SQLException e) {
-	            e.printStackTrace();
-	        }
-	    }
-	}
-	
 }

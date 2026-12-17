@@ -1,8 +1,9 @@
 package logic;
 
-import java.util.LinkedList;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.LinkedList;
 
 import data.DataPersona;
 import entities.Persona;
@@ -27,25 +28,18 @@ public class PersonaLogic {
        return this.dataPersona.remove(persona);
     }
 	
-	public String convertirSHA256(String password) 
-	{
-		MessageDigest md = null;
+	public String convertirSHA256(String password) {
 		try {
-			md = MessageDigest.getInstance("SHA-256");
-		} 
-		catch (NoSuchAlgorithmException e) {		
-			e.printStackTrace();
-			return null;
+			MessageDigest md = MessageDigest.getInstance("SHA-256");
+			byte[] hash = md.digest(password.getBytes(StandardCharsets.UTF_8));
+			StringBuilder sb = new StringBuilder();
+			for (byte b : hash) {
+				sb.append(String.format("%02x", b));
+			}
+			return sb.toString();
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException("El algoritmo SHA-256 no está disponible", e);
 		}
-		    
-		byte[] hash = md.digest(password.getBytes());
-		StringBuffer sb = new StringBuffer();
-		    
-		for(byte b : hash) {        
-			sb.append(String.format("%02x", b));
-		}
-		    
-		return sb.toString();
 	}
 	
 	public void update(Persona persona) 

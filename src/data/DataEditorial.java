@@ -3,6 +3,7 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
@@ -29,8 +30,7 @@ public class DataEditorial {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
-			
+			throw new DataAccessException("Error en DataEditorial.getAll", e);
 		} finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -61,7 +61,7 @@ public class DataEditorial {
 				editorial.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataEditorial.getById", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -91,7 +91,7 @@ public class DataEditorial {
 				editorial.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataEditorial.getByDesc", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -123,7 +123,7 @@ public class DataEditorial {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataEditorial.setEditorialLibro", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -154,7 +154,7 @@ public class DataEditorial {
 
 			
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataEditorial.add", e);
 		} finally {
             try {
                 if(keyResultSet!=null)keyResultSet.close();
@@ -177,7 +177,7 @@ public class DataEditorial {
 			stmt.setInt(2, editorial.getId());
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataEditorial.update", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -196,9 +196,10 @@ public class DataEditorial {
 			stmt.setInt(1, editorial.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-            e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
             return false;
+		} catch (SQLException e) {
+            throw new DataAccessException("Error en DataEditorial.remove", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();

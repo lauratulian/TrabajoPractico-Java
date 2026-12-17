@@ -19,7 +19,7 @@ public class DataPedido {
 			+ "(SELECT SUM(lp.cantidad) FROM libro_pedido lp WHERE lp.id_pedido = p.id_pedido) AS cantidad_libros "
 			+ "FROM pedido p INNER JOIN persona per ON p.id_persona = per.id_persona ";
 
-	public boolean registrar(Pedido pedido) throws StockInsuficienteException {
+	public void registrar(Pedido pedido) throws StockInsuficienteException {
 		Connection conn = null;
 		PreparedStatement descontar = null;
 		PreparedStatement insertarPedido = null;
@@ -36,7 +36,7 @@ public class DataPedido {
 				descontar.setInt(2, item.getLibro().getId());
 				descontar.setInt(3, item.getCantidad());
 				if (descontar.executeUpdate() == 0) {
-					conn.rollback();
+					DbConnector.deshacer(conn);
 					throw new StockInsuficienteException(item.getLibro().getTitulo());
 				}
 			}
@@ -72,25 +72,17 @@ public class DataPedido {
 
 			conn.commit();
 			pedido.setEstado(Pedido.PENDIENTE);
-			return true;
 		} catch (SQLException e) {
-			e.printStackTrace();
-			try {
-				if (conn != null) conn.rollback();
-			} catch (SQLException ex) {
-				ex.printStackTrace();
-			}
-			return false;
+			DbConnector.deshacer(conn);
+			throw new DataAccessException("Error en DataPedido.registrar", e);
 		} finally {
 			try {
 				if (keys != null) keys.close();
 				if (descontar != null) descontar.close();
 				if (insertarPedido != null) insertarPedido.close();
 				if (insertarItem != null) insertarItem.close();
-				if (conn != null) {
-					conn.setAutoCommit(true);
-					DbConnector.getInstancia().releaseConn();
-				}
+				if (conn != null) conn.setAutoCommit(true);
+				DbConnector.getInstancia().releaseConn();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
@@ -135,8 +127,7 @@ public class DataPedido {
 			stmt.setString(3, estadoActual);
 			return stmt.executeUpdate() == 1;
 		} catch (SQLException e) {
-			e.printStackTrace();
-			return false;
+			throw new DataAccessException("Error en DataPedido.cambiarEstado", e);
 		} finally {
 			try {
 				if (stmt != null) stmt.close();
@@ -161,7 +152,7 @@ public class DataPedido {
 			cambiar.setInt(2, idPedido);
 			cambiar.setString(3, estadoActual);
 			if (cambiar.executeUpdate() == 0) {
-				conn.rollback();
+				DbConnector.deshacer(conn);
 				return false;
 			}
 
@@ -174,21 +165,14 @@ public class DataPedido {
 			conn.commit();
 			return true;
 		} catch (SQLException e) {
-			e.printStackTrace();
-			try {
-				if (conn != null) conn.rollback();
-			} catch (SQLException ex) {
-				ex.printStackTrace();
-			}
-			return false;
+			DbConnector.deshacer(conn);
+			throw new DataAccessException("Error en DataPedido.cancelar", e);
 		} finally {
 			try {
 				if (cambiar != null) cambiar.close();
 				if (devolver != null) devolver.close();
-				if (conn != null) {
-					conn.setAutoCommit(true);
-					DbConnector.getInstancia().releaseConn();
-				}
+				if (conn != null) conn.setAutoCommit(true);
+				DbConnector.getInstancia().releaseConn();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
@@ -230,7 +214,7 @@ public class DataPedido {
 				pedidos.add(p);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataPedido.listar", e);
 		} finally {
 			try {
 				if (rs != null) rs.close();
@@ -266,7 +250,7 @@ public class DataPedido {
 				items.add(item);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataPedido.getItems", e);
 		} finally {
 			try {
 				if (rs != null) rs.close();

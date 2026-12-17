@@ -1,12 +1,15 @@
 package data;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
-import java.sql.Connection;
 import java.util.LinkedList;
-import entities.*;
+
+import entities.Persona;
+import entities.Rol;
 
 public class DataRol {
 	
@@ -28,8 +31,7 @@ public class DataRol {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
-			
+			throw new DataAccessException("Error en DataRol.getAll", e);
 		} finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -60,7 +62,7 @@ public class DataRol {
 				r.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataRol.getById", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -90,7 +92,7 @@ public class DataRol {
 				r.setDescripcion(rs.getString("descripcion"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataRol.getByDesc", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -123,7 +125,7 @@ public class DataRol {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataRol.setRoles", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -154,7 +156,7 @@ public class DataRol {
 
 			
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataRol.add", e);
 		} finally {
             try {
                 if(keyResultSet!=null)keyResultSet.close();
@@ -177,7 +179,7 @@ public class DataRol {
 			stmt.setInt(2, rol.getId());
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataRol.update", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -196,9 +198,10 @@ public class DataRol {
 			stmt.setInt(1, rol.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-            e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
             return false;
+		} catch (SQLException e) {
+            throw new DataAccessException("Error en DataRol.remove", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -232,26 +235,20 @@ public class DataRol {
 	        conn.commit();
 	        return true;
 	    } catch (SQLException e) {
-	        e.printStackTrace();
-	        try {
-	            if (conn != null) conn.rollback();
-	        } catch (SQLException ex) {
-	            ex.printStackTrace();
-	        }
-	        return false;
+	        DbConnector.deshacer(conn);
+	        throw new DataAccessException("Error en DataRol.actualizarRolesDePersona", e);
 	    } finally {
 	        try {
 	            if (borrar != null) borrar.close();
 	            if (insertar != null) insertar.close();
-	            if (conn != null) {
-	                conn.setAutoCommit(true);
-	                DbConnector.getInstancia().releaseConn();
-	            }
+	            if (conn != null) conn.setAutoCommit(true);
+	               DbConnector.getInstancia().releaseConn();
 	        } catch (SQLException e) {
 	            e.printStackTrace();
 	        }
 	    }
 	}
+	
 	public void setRolesDePersona(Persona p) {
 
 	    PreparedStatement stmt = null;
@@ -276,19 +273,13 @@ public class DataRol {
 	        conn.commit();       
 
 	    } catch (SQLException e) {
-	        e.printStackTrace();
-	        try {
-	            if (conn != null) conn.rollback(); 
-	        } catch (SQLException ex) {
-	            ex.printStackTrace();
-	        }
+	        DbConnector.deshacer(conn);
+	        throw new DataAccessException("Error en DataRol.setRolesDePersona", e);
 	    } finally {
 	        try {
 	            if (stmt != null) stmt.close();
-	            if (conn != null) {
-	                conn.setAutoCommit(true); 
-	                DbConnector.getInstancia().releaseConn();
-	            }
+	            if (conn != null) conn.setAutoCommit(true);
+	               DbConnector.getInstancia().releaseConn();
 	        } catch (SQLException e) {
 	            e.printStackTrace();
 	        }

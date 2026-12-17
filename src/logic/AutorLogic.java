@@ -4,7 +4,6 @@ import java.util.LinkedList;
 
 import data.DataAutor;
 import entities.Autor;
-import entities.Editorial;
 import entities.Libro;
 
 public class AutorLogic {

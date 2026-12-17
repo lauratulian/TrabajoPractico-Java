@@ -8,6 +8,12 @@
     if (causa != null) {
         application.log("Error no controlado en " + request.getAttribute("javax.servlet.error.request_uri"), causa);
     }
+    boolean errorDeBase = false;
+    for (Throwable t = causa; t != null; t = t.getCause()) {
+        if (t instanceof data.DataAccessException) {
+            errorDeBase = true;
+        }
+    }
     response.setStatus(codigo);
 %>
 <jsp:include page="header.jsp"/>
@@ -19,6 +25,12 @@
             <% if (noEncontrada) { %>
                 <h3 class="mb-3">No encontramos esa página</h3>
                 <p class="text-muted">Puede que el link esté mal escrito o que la página ya no exista.</p>
+            <% } else if (errorDeBase) { %>
+                <h3 class="mb-3">La operación no pudo completarse</h3>
+                <p class="text-muted">
+                    No pudimos comunicarnos con la base de datos. No se guardó ningún cambio.
+                    Probá de nuevo en unos minutos.
+                </p>
             <% } else { %>
                 <h3 class="mb-3">Algo salió mal</h3>
                 <p class="text-muted">

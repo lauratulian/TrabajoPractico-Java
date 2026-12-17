@@ -3,6 +3,7 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
@@ -21,7 +22,7 @@ public class DataLibreria {
 				librerias.add(armar(rs));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibreria.getAll", e);
 		} finally {
 			try {
 				if (rs != null) rs.close();
@@ -47,7 +48,7 @@ public class DataLibreria {
 				libreria = armar(rs);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibreria.getById", e);
 		} finally {
 			try {
 				if (rs != null) rs.close();
@@ -77,7 +78,7 @@ public class DataLibreria {
 				libreria.setId(keys.getInt(1));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibreria.add", e);
 		} finally {
 			try {
 				if (keys != null) keys.close();
@@ -101,7 +102,7 @@ public class DataLibreria {
 			stmt.setInt(5, libreria.getId());
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataLibreria.update", e);
 		} finally {
 			try {
 				if (stmt != null) stmt.close();
@@ -120,9 +121,10 @@ public class DataLibreria {
 			stmt.setInt(1, libreria.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-			e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
 			return false;
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataLibreria.remove", e);
 		} finally {
 			try {
 				if (stmt != null) stmt.close();

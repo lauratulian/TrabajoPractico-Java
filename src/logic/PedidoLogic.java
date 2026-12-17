@@ -1,7 +1,10 @@
 package logic;
 
 import java.util.LinkedList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+import data.DataAccessException;
 import data.DataPedido;
 import data.StockInsuficienteException;
 import entities.ItemCarrito;
@@ -9,8 +12,10 @@ import entities.LibroPedido;
 import entities.Pedido;
 import entities.Persona;
 
+
 public class PedidoLogic {
 
+	private static final Logger LOG = Logger.getLogger(PedidoLogic.class.getName());
 	private DataPedido dataPedido = new DataPedido();
 	private CarritoLogic carritoLogic = new CarritoLogic();
 	private PagoSimulado pagoSimulado = new PagoSimulado();
@@ -41,13 +46,13 @@ public class PedidoLogic {
 		pagoSimulado.procesar(pedido, metodoPago, numeroTarjeta, vencimiento, codigo);
 
 		try {
-			if (!dataPedido.registrar(pedido)) {
-				throw new CompraException("No pudimos registrar el pedido. Probá de nuevo en unos minutos.");
-			}
+			dataPedido.registrar(pedido);
 		} catch (StockInsuficienteException e) {
 			throw new CompraException(e.getMessage() + " Actualizá la cantidad en el carrito. No se realizó ningún cobro.");
+		} catch (DataAccessException e) {
+			LOG.log(Level.SEVERE, "No se pudo registrar el pedido del cliente " + cliente.getId(), e);
+			throw new CompraException("No pudimos registrar el pedido. No se realizó ningún cobro. Probá de nuevo en unos minutos.", e);
 		}
-
 		return pedido;
 	}
 

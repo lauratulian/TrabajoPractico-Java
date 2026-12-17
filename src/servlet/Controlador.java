@@ -16,8 +16,8 @@ import entities.Libro;
 import logic.AutorLogic;
 import logic.CategoriaLogic;
 import logic.EditorialLogic;
-import logic.LibroLogic;
-import logic.LibreriaLogic; 
+import logic.LibreriaLogic;
+import logic.LibroLogic; 
 
 @WebServlet("/controlador")
 public class Controlador extends HttpServlet {

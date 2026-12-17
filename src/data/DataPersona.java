@@ -1,10 +1,13 @@
 package data;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.sql.Statement;
 import java.util.LinkedList;
 
 import entities.Persona;
-import data.DataRol;
 
 public class DataPersona {
 	
@@ -35,8 +38,7 @@ public class DataPersona {
 			}
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
-			
+			throw new DataAccessException("Error en DataPersona.getAll", e);
 		} finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -75,7 +77,7 @@ public class DataPersona {
 				dr.setRoles(persona);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataPersona.getByUser", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -114,7 +116,7 @@ public class DataPersona {
 				dr.setRoles(persona);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new DataAccessException("Error en DataPersona.getById", e);
 		}finally {
 			try {
 				if(rs!=null) {rs.close();}
@@ -156,7 +158,7 @@ public class DataPersona {
 
 			
 		}  catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataPersona.add", e);
 		} finally {
             try {
                 if(keyResultSet!=null)keyResultSet.close();
@@ -185,7 +187,7 @@ public class DataPersona {
 			
 			stmt.executeUpdate();
 		} catch (SQLException e) {
-            e.printStackTrace();
+            throw new DataAccessException("Error en DataPersona.update", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
@@ -197,17 +199,23 @@ public class DataPersona {
 	}
 
 	
+	/**
+	 * Borra la persona. Devuelve false si la base no lo permite
+	 * (por ejemplo, porque tiene pedidos asociados).
+	 */
 	public boolean remove(Persona persona) {
 		PreparedStatement stmt= null;
 		try {
 			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement("DELETE from persona WHERE id_persona=?");
+					prepareStatement(
+							"DELETE from persona WHERE id_persona=?");
 			stmt.setInt(1, persona.getId());
 			stmt.executeUpdate();
 			return true;
-		} catch (SQLException e) {
-            e.printStackTrace();
+		} catch (SQLIntegrityConstraintViolationException e) {
             return false;
+		} catch (SQLException e) {
+            throw new DataAccessException("Error en DataPersona.remove", e);
 		} finally {
             try {
                 if(stmt!=null)stmt.close();
