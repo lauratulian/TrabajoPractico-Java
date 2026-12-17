@@ -19,7 +19,7 @@ public class DataEditorial {
 		
 		try {
 			stmt= DbConnector.getInstancia().getConn().createStatement();
-			rs= stmt.executeQuery("SELECT * FROM editorial");
+			rs= stmt.executeQuery("SELECT * FROM editorial ORDER BY descripcion");
 			if(rs!=null) {
 				while(rs.next()) {
 					Editorial editorial =new Editorial();

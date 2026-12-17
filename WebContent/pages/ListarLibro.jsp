@@ -19,7 +19,15 @@
 
     <div class="d-flex justify-content-between align-items-center mb-1">
         <h1 class="h3 mb-0">Libros</h1>
-        <a class="btn btn-primary btn-flecha" href="<%= ctx %>/libros?accion=Nuevo">Nuevo libro</a>
+        <div class="d-flex flex-wrap gap-2">
+            <form action="<%= ctx %>/libros" method="post" class="m-0"
+                  onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Buscando tapas…';">
+                <input type="hidden" name="accion" value="BuscarTapas">
+                <button type="submit" class="btn btn-outline-primary"
+                        title="Busca en Open Library la tapa de los libros que no tienen imagen">Buscar tapas</button>
+            </form>
+            <a class="btn btn-primary btn-flecha" href="<%= ctx %>/libros?accion=Nuevo">Nuevo libro</a>
+        </div>
     </div>
     <p class="text-muted mb-4">
         <%= libros.size() %> <%= libros.size() == 1 ? "libro" : "libros" %>
@@ -57,7 +65,7 @@
                         <div class="d-flex align-items-center gap-3">
                             <div class="mini-tapa tapa-<%= lib.getId() % 3 %>">
                                 <% if (lib.getImagen() != null) { %>
-                                    <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="">
+                                    <img src="<%= Formato.urlImagen(ctx, lib.getImagen()) %>" alt="" loading="lazy">
                                 <% } %>
                             </div>
                             <div>

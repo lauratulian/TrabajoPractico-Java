@@ -4,6 +4,7 @@
 <%@ page import="java.util.LinkedList" %>
 <%@ page import="util.Formato" %>
 <%@ page import="util.Html" %>
+<%@ page import="util.Formato" %>
 <%
     LinkedList<ItemCarrito> carrito = (LinkedList<ItemCarrito>) session.getAttribute("carrito");
     double total = (Double) request.getAttribute("total");
@@ -42,7 +43,7 @@
             <div class="item-carrito">
                 <div class="tapa-libro">
                     <% if (lib.getImagen() != null) { %>
-                        <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="">
+                            <img src="<%= Formato.urlImagen(ctx, lib.getImagen()) %>" alt="">
                     <% } else { %>
                         <div class="tapa-generada tapa-<%= lib.getId() % 3 %>">
                             <span class="titulo"><%= Html.escapar(lib.getTitulo()) %></span>

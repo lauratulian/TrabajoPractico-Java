@@ -2,6 +2,8 @@
 <%@ page import="entities.Libro" %>
 <%@ page import="entities.Categoria" %>
 <%@ page import="java.util.LinkedList" %>
+<%@ page import="util.Formato" %>
+<%@ page import="util.Html" %>
 <%!
     private String v(Object valor) { return (valor == null) ? "" : valor.toString(); }
 %>
@@ -119,13 +121,21 @@
 
                         <% if (libro.getImagen() != null) { %>
                             <div class="mb-2">
-                                <img src="<%= ctx %>/<%= libro.getImagen() %>" alt="Imagen actual" class="img-thumbnail" style="max-height: 150px;">
+                                  <img src="<%= Formato.urlImagen(ctx, libro.getImagen()) %>" alt="Imagen actual" class="img-thumbnail" style="max-height: 150px;">
                                 <div class="form-text">Si no elegís una imagen nueva, se mantiene la actual.</div>
                             </div>
                         <% } %>
 
+                        <div class="mb-3">
+                            <label class="form-label" for="imagen">Subir un archivo</label>
+                            <input type="file" id="imagen" name="imagen" class="form-control" accept="image/*">
+                        </div>
                         <div class="mb-4">
-                            <input type="file" name="imagen" class="form-control" accept="image/*">
+                            <label class="form-label" for="txtImagenUrl">o pegar el link de la tapa</label>
+                            <input type="url" id="txtImagenUrl" name="txtImagenUrl" class="form-control" maxlength="255"
+                                   placeholder="https://..."
+                                   value="<%= (libro.getImagen() != null && libro.getImagen().startsWith("http")) ? Html.escapar(libro.getImagen()) : "" %>">
+                            <div class="form-text">En Google Imágenes: clic derecho sobre la tapa → "Copiar dirección de imagen". Si subís un archivo, tiene prioridad sobre el link.</div>
                         </div>
 
                         <div class="d-flex justify-content-between">

@@ -19,7 +19,7 @@ public class DataAutor {
 		
 		try {
 			stmt= DbConnector.getInstancia().getConn().createStatement();
-			rs= stmt.executeQuery("SELECT * FROM autor");
+			rs= stmt.executeQuery("SELECT * FROM autor ORDER BY descripcion");
 			if(rs!=null) {
 				while(rs.next()) {
 					Autor autor =new Autor();

@@ -6,18 +6,19 @@
 <%
     LinkedList<Libro> libros = (LinkedList<Libro>) request.getAttribute("libros");
     String ctx = request.getContextPath();
+    String columnasLg = "3".equals(request.getParameter("columnas")) ? "row-cols-lg-3" : "row-cols-lg-4";
 %>
 <% if (libros == null || libros.isEmpty()) { %>
     <div class="alert alert-light border">Todavía no hay libros en esta sección. Mirá el catálogo completo.</div>
 <% } else { %>
-<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+<div class="row row-cols-2 row-cols-md-3 <%= columnasLg %> g-3 g-md-4">
     <% for (Libro lib : libros) { %>
     <div class="col">
         <div class="card libro-card h-100">
             <div class="p-2 pb-0">
                 <div class="tapa-libro">
                     <% if (lib.getImagen() != null) { %>
-                        <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="Tapa de <%= Html.escapar(lib.getTitulo()) %>">
+                        <img src="<%= Formato.urlImagen(ctx, lib.getImagen()) %>" alt="Tapa de <%= Html.escapar(lib.getTitulo()) %>" loading="lazy">
                     <% } else { %>
                         <div class="tapa-generada tapa-<%= lib.getId() % 3 %>">
                             <span class="titulo"><%= Html.escapar(lib.getTitulo()) %></span>
@@ -31,11 +32,11 @@
                 <h6 class="card-title mb-1"><%= Html.escapar(lib.getTitulo()) %></h6>
 
                 <a class="small autor-link"
-                   href="<%= ctx %>/controlador?menu=Catalogo&tipo=autor&id=<%= lib.getAutor().getId() %>">
+                   href="<%= ctx %>/controlador?menu=Catalogo&autor=<%= lib.getAutor().getId() %>">
                     <%= Html.escapar(lib.getAutor().getDescripcion()) %>
                 </a>
                 <a class="small text-muted text-decoration-none mb-2"
-                   href="<%= ctx %>/controlador?menu=Catalogo&tipo=editorial&id=<%= lib.getEditorial().getId() %>">
+                   href="<%= ctx %>/controlador?menu=Catalogo&editorial=<%= lib.getEditorial().getId() %>">
                     <%= Html.escapar(lib.getEditorial().getDescripcion()) %>
                 </a>
 

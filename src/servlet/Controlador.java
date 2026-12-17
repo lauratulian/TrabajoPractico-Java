@@ -9,14 +9,12 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import entities.Autor;
 import entities.Categoria;
-import entities.Editorial;
-import entities.Libro;
-import logic.AutorLogic;
+import entities.FiltroLibros;
 import logic.CategoriaLogic;
 import logic.EditorialLogic;
 import logic.LibreriaLogic;
+import logic.AutorLogic;
 import logic.LibroLogic; 
 
 @WebServlet("/controlador")
@@ -57,49 +55,46 @@ public class Controlador extends HttpServlet {
     private void mostrarCatalogo(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        FiltroLibros filtro = new FiltroLibros();
+        filtro.setTexto(request.getParameter("q"));
+        filtro.setIdCategoria(leerEntero(request.getParameter("categoria")));
+        filtro.setIdAutor(leerEntero(request.getParameter("autor")));
+        filtro.setIdEditorial(leerEntero(request.getParameter("editorial")));
+        filtro.setSoloConStock("1".equals(request.getParameter("stock")));
+        filtro.setOrden(request.getParameter("orden"));
+
+        // Links viejos del tipo ?tipo=autor&id=3 (por ejemplo, los de las tarjetas) siguen funcionando
         String tipo = request.getParameter("tipo");
         int id = leerId(request);
-
-        LinkedList<Libro> libros = null;
-        String titulo = null;
-
         if ("categoria".equals(tipo)) {
-            Categoria buscada = new Categoria();
-            buscada.setId(id);
-            Categoria categoria = categoriaLogic.getById(buscada);
-            if (categoria != null) {
-                libros = libroLogic.getByCategoria(categoria);
-                titulo = "Categoría: " + categoria.getDescripcion();
-            }
+            filtro.setIdCategoria(id);
         } else if ("autor".equals(tipo)) {
-            Autor buscado = new Autor();
-            buscado.setId(id);
-            Autor autor = autorLogic.getById(buscado);
-            if (autor != null) {
-                libros = libroLogic.getByAutor(autor);
-                titulo = "Autor: " + autor.getDescripcion();
-            }
+            filtro.setIdAutor(id);
         } else if ("editorial".equals(tipo)) {
-            Editorial buscada = new Editorial();
-            buscada.setId(id);
-            Editorial editorial = editorialLogic.getById(buscada);
-            if (editorial != null) {
-                libros = libroLogic.getByEditorial(editorial);
-                titulo = "Editorial: " + editorial.getDescripcion();
-            }
+            filtro.setIdEditorial(id);
         }
 
-        if (libros == null) {
-            request.setAttribute("categorias", categoriaLogic.getAll());
-            request.setAttribute("autores", autorLogic.getAll());
-            request.setAttribute("editoriales", editorialLogic.getAll());
-            request.getRequestDispatcher("pages/Catalogo.jsp").forward(request, response);
-            return;
+        LinkedList<Categoria> categorias = categoriaLogic.getConLibros();
+        int totalLibros = 0;
+        for (Categoria c : categorias) {
+            totalLibros += c.getCantidadLibros();
         }
 
-        request.setAttribute("libros", libros);
-        request.setAttribute("titulo", titulo);
-        request.getRequestDispatcher("pages/CatalogoLibros.jsp").forward(request, response);
+        request.setAttribute("filtro", filtro);
+        request.setAttribute("libros", libroLogic.buscar(filtro));
+        request.setAttribute("categorias", categorias);
+        request.setAttribute("totalLibros", totalLibros);
+        request.setAttribute("autores", autorLogic.getAll());
+        request.setAttribute("editoriales", editorialLogic.getAll());
+        request.getRequestDispatcher("pages/Catalogo.jsp").forward(request, response);
+    }
+
+    private int leerEntero(String valor) {
+        try {
+            return Integer.parseInt(valor);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private int leerId(HttpServletRequest request) {

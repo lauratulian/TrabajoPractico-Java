@@ -3,6 +3,7 @@
 <%@ page import="entities.Categoria" %>
 <%@ page import="java.util.LinkedList" %>
 <%@ page import="util.Html" %>
+<%@ page import="util.Formato" %>
 <%
     LinkedList<Libro> novedades = (LinkedList<Libro>) request.getAttribute("libros");
     LinkedList<Categoria> categorias = (LinkedList<Categoria>) request.getAttribute("categorias");
@@ -29,7 +30,7 @@
                             if (n++ == 3) break; %>
                     <div class="tapa-libro">
                         <% if (lib.getImagen() != null) { %>
-                            <img src="<%= ctx %>/<%= lib.getImagen() %>" alt="">
+                            <img src="<%= Formato.urlImagen(ctx, lib.getImagen()) %>" alt="">
                         <% } else { %>
                             <div class="tapa-generada tapa-<%= lib.getId() % 3 %>">
                                 <span class="titulo"><%= Html.escapar(lib.getTitulo()) %></span>
@@ -81,7 +82,7 @@
     <h2 class="h4 mb-3">Explorá por categoría</h2>
     <div class="categorias-rapidas">
         <% for (Categoria cat : categorias) { %>
-            <a class="chip-categoria" href="<%= ctx %>/controlador?menu=Catalogo&tipo=categoria&id=<%= cat.getId() %>">
+            <a class="chip-categoria" href="<%= ctx %>/controlador?menu=Catalogo&categoria=<%= cat.getId() %>">
                 <%= Html.escapar(cat.getDescripcion()) %> <small><%= cat.getCantidadLibros() %></small>
             </a>
         <% } %>

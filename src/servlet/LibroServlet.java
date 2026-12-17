@@ -22,6 +22,7 @@ import logic.AutorLogic;
 import logic.CategoriaLogic;
 import logic.EditorialLogic;
 import logic.LibroLogic;
+import logic.BuscadorTapas;
 
 @WebServlet("/libros")
 @MultipartConfig(
@@ -77,6 +78,8 @@ public class LibroServlet extends HttpServlet {
             guardar(request, response, false);
         } else if ("Eliminar".equals(accion)) {
             eliminar(request, response);
+        } else if ("BuscarTapas".equals(accion)) {
+            buscarTapas(request, response);
         } else {
             response.sendRedirect(request.getContextPath() + "/libros");
         }
@@ -104,10 +107,19 @@ public class LibroServlet extends HttpServlet {
         }
 
         String imagen = guardarImagen(request.getPart("imagen"));
+        String link = request.getParameter("txtImagenUrl");
+        link = (link == null) ? "" : link.trim();
+
         if (imagen != null) {
             libro.setImagen(imagen);
+        } else if (!link.isEmpty()) {
+            if (!libroLogic.esLinkDeImagenValido(link)) {
+                volverAlFormulario(request, response, libro,
+                        "El link de la tapa tiene que empezar con http:// o https:// y tener hasta 255 caracteres.");
+                return;
+            }
+            libro.setImagen(link);
         }
-
         libro.setAutor(buscarOCrearAutor(libro.getAutor().getDescripcion()));
         libro.setEditorial(buscarOCrearEditorial(libro.getEditorial().getDescripcion()));
 
@@ -117,6 +129,27 @@ public class LibroServlet extends HttpServlet {
         } else {
             libroLogic.update(libro);
             redirigirConMensaje(request, response, "Libro actualizado correctamente.", "success");
+        }
+    }
+    
+    private void buscarTapas(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+
+        int[] resultado = libroLogic.completarTapas(new BuscadorTapas());
+        int encontradas = resultado[0];
+        int sinImagen = resultado[1];
+
+        if (sinImagen == 0) {
+            redirigirConMensaje(request, response, "Todos los libros ya tienen tapa.", "success");
+        } else if (encontradas == 0) {
+            redirigirConMensaje(request, response,
+                    "No encontramos tapas para los " + sinImagen + " libros sin imagen. "
+                    + "Revisá la conexión a internet o cargalas a mano con Editar.", "warning");
+        } else {
+            redirigirConMensaje(request, response,
+                    "Encontramos " + encontradas + " tapas de " + sinImagen + " libros sin imagen."
+                    + (encontradas < sinImagen ? " Los que faltan los podés cargar a mano con Editar." : ""),
+                    "success");
         }
     }
 

@@ -53,4 +53,14 @@ public class Formato {
 		}
 		return estado.charAt(0) + estado.substring(1).toLowerCase();
 	}
+	
+	public static String urlImagen(String ctx, String imagen) {
+		if (imagen == null || imagen.isEmpty()) {
+			return null;
+		}
+		if (imagen.startsWith("http://") || imagen.startsWith("https://")) {
+			return imagen;
+		}
+		return ctx + "/" + imagen;
+	}
 }

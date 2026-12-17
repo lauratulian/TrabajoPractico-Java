@@ -4,79 +4,23 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
-import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 
 import entities.Autor;
 import entities.Categoria;
 import entities.Editorial;
+import entities.FiltroLibros;
 import entities.Libro;
 
 public class DataLibro {
 	
-	public LinkedList<Libro> getAll(){
-		Statement stmt=null;
-		ResultSet rs=null;
-		LinkedList<Libro> libros= new LinkedList<>();
-		
-		try {
-			stmt= DbConnector.getInstancia().getConn().createStatement();
-			rs= stmt.executeQuery("SELECT libro.* FROM libro");
-			if(rs!=null) {
-				while(rs.next()) {
-					Libro libro=new Libro();
-					libro.setId(rs.getInt("id_libro"));
-					libro.setTitulo(rs.getString("titulo"));
-					libro.setDescripcion(rs.getString("descripcion"));
-					libro.setIsbn(rs.getString("isbn"));
-					libro.setPeso(rs.getString("peso"));
-					libro.setIdioma(rs.getString("idioma"));
-					libro.setPrecio(rs.getDouble("precio"));
-					libro.setFecha_publicacion(rs.getObject("fecha_publicacion", LocalDate.class));
-					libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
-					libro.setStock(rs.getInt("stock"));
-					libro.setImagen(rs.getString("imagen"));
-				 
-					Categoria categoriaToSearch = new Categoria();
-					DataCategoria dataCategoria = new DataCategoria();
-					categoriaToSearch.setId(rs.getInt("categoria"));
-					Categoria categoria = dataCategoria.getById(categoriaToSearch);
-					libro.setCategoria(categoria);
-					
-					Autor autorToSearch = new Autor();
-					DataAutor dataAutor = new DataAutor();
-					autorToSearch.setId(rs.getInt("autor"));
-					Autor autor = dataAutor.getById(autorToSearch);
-					libro.setAutor(autor);
-					
-					
-					Editorial editorialToSearch = new Editorial();
-					DataEditorial dataEditorial = new DataEditorial();
-					editorialToSearch.setId(rs.getInt("editorial"));
-					Editorial editorial = dataEditorial.getById(editorialToSearch);
-					libro.setEditorial(editorial);
-					
-					libros.add(libro);
-				}
-			}
-			
-		} catch (SQLException e) {
-			throw new DataAccessException("Error en DataLibro.getAll", e);
-		} finally {
-			try {
-				if(rs!=null) {rs.close();}
-				if(stmt!=null) {stmt.close();}
-				DbConnector.getInstancia().releaseConn();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-		
-		
-		return libros;
+	public LinkedList<Libro> getAll() {
+		return listarCon("ORDER BY l.titulo");
 	}
-	
+
 	public Libro getById(int idLibro) {
 		Libro libro=null;
 		PreparedStatement stmt=null;
@@ -203,11 +147,74 @@ public class DataLibro {
 		return listarCon("WHERE l.autor = ? ORDER BY l.titulo", autor.getId());
 	}
 
+	public LinkedList<Libro> buscar(FiltroLibros filtro) {
+		StringBuilder sql = new StringBuilder("WHERE 1 = 1");
+		List<Object> parametros = new ArrayList<>();
+
+		if (filtro.getTexto() != null) {
+			sql.append(" AND (l.titulo LIKE ? OR a.descripcion LIKE ?)");
+			String patron = "%" + filtro.getTexto() + "%";
+			parametros.add(patron);
+			parametros.add(patron);
+		}
+		if (filtro.getIdCategoria() > 0) {
+			sql.append(" AND l.categoria = ?");
+			parametros.add(filtro.getIdCategoria());
+		}
+		if (filtro.getIdAutor() > 0) {
+			sql.append(" AND l.autor = ?");
+			parametros.add(filtro.getIdAutor());
+		}
+		if (filtro.getIdEditorial() > 0) {
+			sql.append(" AND l.editorial = ?");
+			parametros.add(filtro.getIdEditorial());
+		}
+		if (filtro.isSoloConStock()) {
+			sql.append(" AND l.stock > 0");
+		}
+
+		switch (filtro.getOrden()) {
+			case FiltroLibros.ORDEN_TITULO:
+				sql.append(" ORDER BY l.titulo");
+				break;
+			case FiltroLibros.ORDEN_PRECIO_MENOR:
+				sql.append(" ORDER BY l.precio, l.titulo");
+				break;
+			case FiltroLibros.ORDEN_PRECIO_MAYOR:
+				sql.append(" ORDER BY l.precio DESC, l.titulo");
+				break;
+			default:
+				sql.append(" ORDER BY l.id_libro DESC");
+		}
+
+		return listarCon(sql.toString(), parametros.toArray());
+	}
+
+	public void actualizarImagen(int idLibro, String imagen) {
+		PreparedStatement stmt = null;
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE libro SET imagen = ? WHERE id_libro = ?");
+			stmt.setString(1, imagen);
+			stmt.setInt(2, idLibro);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataLibro.actualizarImagen", e);
+		} finally {
+			try {
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
 	public LinkedList<Libro> getNovedades(int cantidad) {
 		return listarCon("ORDER BY l.id_libro DESC LIMIT ?", cantidad);
 	}
 	
-	private LinkedList<Libro> listarCon(String filtro, int parametro) {
+	private LinkedList<Libro> listarCon(String filtro, Object... parametros) {
 		PreparedStatement stmt = null;
 		ResultSet rs = null;
 		LinkedList<Libro> libros = new LinkedList<>();
@@ -219,7 +226,9 @@ public class DataLibro {
 					+ "INNER JOIN autor a ON l.autor = a.id_autor "
 					+ "INNER JOIN editorial e ON l.editorial = e.id_editorial "
 					+ filtro);
-			stmt.setInt(1, parametro);
+			for (int i = 0; i < parametros.length; i++) {
+				stmt.setObject(i + 1, parametros[i]);
+			}
 			rs = stmt.executeQuery();
 			while (rs.next()) {
 				Libro libro = new Libro();
