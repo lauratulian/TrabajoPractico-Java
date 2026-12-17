@@ -87,6 +87,7 @@ public class DataLibro {
 			rs=stmt.executeQuery();
 			if(rs!=null && rs.next()) {
 				libro=new Libro();
+				libro.setId(rs.getInt("id_libro"));
 				libro.setTitulo(rs.getString("titulo"));
 				libro.setDescripcion(rs.getString("descripcion"));
 				libro.setIsbn(rs.getString("isbn"));

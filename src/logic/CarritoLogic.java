@@ -1,29 +1,109 @@
 package logic;
 
+import java.util.Iterator;
 import java.util.LinkedList;
 
+import entities.ItemCarrito;
 import entities.Libro;
+
 public class CarritoLogic {
-	  
-	private LinkedList<Libro> librosEnCarrito;
 
-	    public CarritoLogic() {
-	        this.librosEnCarrito = new LinkedList<>();
-	    }
+	private LibroLogic libroLogic = new LibroLogic();
 
-	    public void addAlCarrito(Libro libro) {
-	        librosEnCarrito.add(libro);
-	    }
+	public String agregar(LinkedList<ItemCarrito> carrito, int idLibro, int cantidad) {
+		if (cantidad <= 0) {
+			return "La cantidad tiene que ser mayor a 0.";
+		}
+		Libro libro = libroLogic.getById(idLibro);
+		if (libro == null) {
+			return "El libro no existe.";
+		}
 
-	    public void removeDelCarrito(Libro libro) {
-	        librosEnCarrito.remove(libro);
-	    }
+		ItemCarrito item = buscar(carrito, idLibro);
+		int cantidadFinal = (item == null) ? cantidad : item.getCantidad() + cantidad;
 
-	    public LinkedList<Libro> getLibrosEnCarrito() {
-	        return librosEnCarrito;
-	    }
-	    
-	    public void clearCarrito() {
-	        librosEnCarrito.clear();
-	    }
+		if (cantidadFinal > libro.getStock()) {
+			return "No hay stock suficiente de \"" + libro.getTitulo() + "\". Disponibles: " + libro.getStock() + ".";
+		}
+
+		if (item == null) {
+			carrito.add(new ItemCarrito(libro, cantidad));
+		} else {
+			item.setLibro(libro);
+			item.setCantidad(cantidadFinal);
+		}
+		return null;
+	}
+
+	public String cambiarCantidad(LinkedList<ItemCarrito> carrito, int idLibro, int cantidad) {
+		ItemCarrito item = buscar(carrito, idLibro);
+		if (item == null) {
+			return "Ese libro no está en el carrito.";
+		}
+		if (cantidad <= 0) {
+			carrito.remove(item);
+			return null;
+		}
+		Libro libro = libroLogic.getById(idLibro);
+		if (libro == null) {
+			carrito.remove(item);
+			return "El libro ya no está disponible.";
+		}
+		if (cantidad > libro.getStock()) {
+			return "No hay stock suficiente de \"" + libro.getTitulo() + "\". Disponibles: " + libro.getStock() + ".";
+		}
+		item.setLibro(libro);
+		item.setCantidad(cantidad);
+		return null;
+	}
+
+	public String actualizarPreciosYStock(LinkedList<ItemCarrito> carrito) {
+		StringBuilder avisos = new StringBuilder();
+		Iterator<ItemCarrito> it = carrito.iterator();
+		while (it.hasNext()) {
+			ItemCarrito item = it.next();
+			Libro libro = libroLogic.getById(item.getLibro().getId());
+			if (libro == null || libro.getStock() == 0) {
+				it.remove();
+				avisos.append("\"").append(item.getLibro().getTitulo()).append("\" se quitó porque ya no hay stock. ");
+				continue;
+			}
+			if (item.getCantidad() > libro.getStock()) {
+				item.setCantidad(libro.getStock());
+				avisos.append("De \"").append(libro.getTitulo()).append("\" solo quedan ")
+						.append(libro.getStock()).append(". ");
+			}
+			item.setLibro(libro);
+		}
+		return avisos.length() == 0 ? null : avisos.toString().trim();
+	}
+
+	public void quitar(LinkedList<ItemCarrito> carrito, int idLibro) {
+		carrito.removeIf(i -> i.getLibro().getId() == idLibro);
+	}
+
+	public double getTotal(LinkedList<ItemCarrito> carrito) {
+		double total = 0;
+		for (ItemCarrito i : carrito) {
+			total += i.getSubtotal();
+		}
+		return total;
+	}
+
+	public int getCantidadTotal(LinkedList<ItemCarrito> carrito) {
+		int cantidad = 0;
+		for (ItemCarrito i : carrito) {
+			cantidad += i.getCantidad();
+		}
+		return cantidad;
+	}
+
+	private ItemCarrito buscar(LinkedList<ItemCarrito> carrito, int idLibro) {
+		for (ItemCarrito i : carrito) {
+			if (i.getLibro().getId() == idLibro) {
+				return i;
+			}
+		}
+		return null;
+	}
 }

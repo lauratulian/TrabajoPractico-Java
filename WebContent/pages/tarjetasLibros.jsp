@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.Libro" %>
 <%@ page import="java.util.LinkedList" %>
+<%@ page import="util.Formato" %>
 <%
     LinkedList<Libro> libros = (LinkedList<Libro>) request.getAttribute("libros");
     String ctx = request.getContextPath();
@@ -32,11 +33,15 @@
                     <%= lib.getEditorial().getDescripcion() %>
                 </a>
 
-                <p class="fw-bold text-info mb-2">$ <%= String.format("%,.2f", lib.getPrecio()) %></p>
+                <p class="fw-bold text-info mb-2"><%= Formato.moneda(lib.getPrecio()) %></p>
 
                 <div class="mt-auto">
                     <% if (lib.getStock() > 0) { %>
-                        <button class="btn btn-outline-info btn-sm w-100" disabled>Agregar al carrito</button>
+                        <form action="<%= ctx %>/carrito" method="post" class="m-0">
+                            <input type="hidden" name="accion" value="Agregar">
+                            <input type="hidden" name="id" value="<%= lib.getId() %>">
+                            <button type="submit" class="btn btn-outline-info btn-sm w-100">Agregar al carrito</button>
+                        </form>
                     <% } else { %>
                         <button class="btn btn-outline-secondary btn-sm w-100" disabled>Sin stock</button>
                     <% } %>

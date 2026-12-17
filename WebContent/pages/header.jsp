@@ -1,11 +1,18 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.Persona" %>
 <%@ page import="filter.AccesoFilter" %>
+<%@ page import="entities.ItemCarrito" %>
+<%@ page import="java.util.LinkedList" %>
 <%
     String ctx = request.getContextPath();
     Persona usuarioLogueado = AccesoFilter.getUsuario(request);
     boolean esAdmin = AccesoFilter.tieneRol(usuarioLogueado, AccesoFilter.ROL_ADMIN);
     boolean esCliente = AccesoFilter.tieneRol(usuarioLogueado, AccesoFilter.ROL_CLIENTE);
+    int librosEnCarrito = 0;
+    LinkedList<ItemCarrito> carritoHeader = (LinkedList<ItemCarrito>) session.getAttribute("carrito");
+    if (carritoHeader != null) {
+        for (ItemCarrito i : carritoHeader) { librosEnCarrito += i.getCantidad(); }
+    }
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -64,6 +71,11 @@
                     </ul>
                 </li>
                 <% } %>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="<%= ctx %>/carrito">
+                        Carrito <span class="badge bg-light text-dark"><%= librosEnCarrito %></span>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>
