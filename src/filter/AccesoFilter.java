@@ -2,6 +2,7 @@ package filter;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
@@ -30,9 +31,16 @@ public class AccesoFilter implements Filter {
             Map.entry("/editoriales", ROL_ADMIN),
             Map.entry("/consultas", ROL_ADMIN),
             Map.entry("/roles", ROL_ADMIN),
+            Map.entry("/librerias", ROL_ADMIN),
             Map.entry("/ventas", ROL_ADMIN),
             Map.entry("/compra", ROL_CLIENTE),
             Map.entry("/mis-pedidos", ROL_CLIENTE)
+    );
+    
+    private static final Set<String> PAGINAS_PUBLICAS = Set.of(
+            "/pages/Login.jsp",
+            "/pages/AccesoDenegado.jsp",
+            "/pages/Error.jsp"
     );
 
     @Override
@@ -44,7 +52,13 @@ public class AccesoFilter implements Filter {
 
         request.setCharacterEncoding("UTF-8");
 
-        Integer rolNecesario = RUTAS_PROTEGIDAS.get(request.getServletPath());
+        String ruta = request.getServletPath();
+        if (ruta.startsWith("/pages/") && ruta.endsWith(".jsp") && !PAGINAS_PUBLICAS.contains(ruta)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        Integer rolNecesario = RUTAS_PROTEGIDAS.get(ruta);
 
         if (rolNecesario != null) {
             Persona usuario = getUsuario(request);

@@ -17,6 +17,7 @@ import logic.AutorLogic;
 import logic.CategoriaLogic;
 import logic.EditorialLogic;
 import logic.LibroLogic;
+import logic.LibreriaLogic; 
 
 @WebServlet("/controlador")
 public class Controlador extends HttpServlet {
@@ -26,6 +27,7 @@ public class Controlador extends HttpServlet {
     private final AutorLogic autorLogic = new AutorLogic();
     private final EditorialLogic editorialLogic = new EditorialLogic();
     private final LibroLogic libroLogic = new LibroLogic();
+    private final LibreriaLogic libreriaLogic = new LibreriaLogic();
 
     protected void procesarRequest(HttpServletRequest request, HttpServletResponse response,
                                    String menu, String accion)
@@ -43,6 +45,7 @@ public class Controlador extends HttpServlet {
         }
 
         if ("Local".equals(menu)) {
+            request.setAttribute("librerias", libreriaLogic.getAll());
             request.getRequestDispatcher("pages/Local.jsp").forward(request, response);
             return;
         }

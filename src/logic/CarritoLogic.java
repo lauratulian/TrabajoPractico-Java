@@ -8,7 +8,15 @@ import entities.Libro;
 
 public class CarritoLogic {
 
-	private LibroLogic libroLogic = new LibroLogic();
+	private LibroLogic libroLogic;
+
+	public CarritoLogic() {
+		this(new LibroLogic());
+	}
+
+	public CarritoLogic(LibroLogic libroLogic) {
+		this.libroLogic = libroLogic;
+	}
 
 	public String agregar(LinkedList<ItemCarrito> carrito, int idLibro, int cantidad) {
 		if (cantidad <= 0) {
