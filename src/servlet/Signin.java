@@ -39,13 +39,12 @@ public class Signin extends HttpServlet {
 			return;
 		}
 
-		Persona persona = new Persona();
-		persona.setMail(request.getParameter("txtmail"));
-		persona.setContrasenia(request.getParameter("txtpass"));
+		String mail = request.getParameter("txtmail");
+		String contrasenia = request.getParameter("txtpass");
 
 		Persona personaLogin;
 		try {
-			personaLogin = new PersonaLogic().validate(persona);
+			personaLogin = new PersonaLogic().validate(mail, contrasenia);
 		} catch (DataAccessException e) {
 			LOG.log(Level.SEVERE, "No se pudo validar el login", e);
 			mostrarError(request, response, "No pudimos conectarnos con el sistema. Probá de nuevo en unos minutos.");

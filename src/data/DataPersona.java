@@ -53,44 +53,62 @@ public class DataPersona {
 		return personas;
 	}
 	
-	public Persona getByUser(Persona per) {
-		DataRol dr=new DataRol();
-		Persona persona= null;
-		PreparedStatement stmt=null;
-		ResultSet rs=null;
+	
+	public Persona getByMail(String mail) {
+		DataRol dr = new DataRol();
+		Persona persona = null;
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
 		try {
-			stmt=DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT id_persona, dni, nombre, mail, telefono, direccion, adicional FROM persona WHERE mail=? and contrasenia=?"
-					);
-			stmt.setString(1, per.getMail());
-			stmt.setString(2, per.getContrasenia());
-			rs=stmt.executeQuery();
-			if(rs!=null && rs.next()) {
-				persona=new Persona();
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT id_persona, dni, nombre, mail, contrasenia, telefono, direccion, adicional FROM persona WHERE mail = ?");
+			stmt.setString(1, mail);
+			rs = stmt.executeQuery();
+			if (rs.next()) {
+				persona = new Persona();
 				persona.setId(rs.getInt("id_persona"));
 				persona.setDni(rs.getString("dni"));
 				persona.setNombre(rs.getString("nombre"));
 				persona.setMail(rs.getString("mail"));
+				persona.setContrasenia(rs.getString("contrasenia"));
 				persona.setTelefono(rs.getString("telefono"));
 				persona.setDireccion(rs.getString("direccion"));
 				persona.setAdicional(rs.getString("adicional"));
 				dr.setRoles(persona);
 			}
 		} catch (SQLException e) {
-			throw new DataAccessException("Error en DataPersona.getByUser", e);
-		}finally {
+			throw new DataAccessException("Error en DataPersona.getByMail", e);
+		} finally {
 			try {
-				if(rs!=null) {rs.close();}
-				if(stmt!=null) {stmt.close();}
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
 				DbConnector.getInstancia().releaseConn();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
 		}
-		
 		return persona;
 	}
-	
+
+	public void actualizarContrasenia(int idPersona, String hash) {
+		PreparedStatement stmt = null;
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE persona SET contrasenia = ? WHERE id_persona = ?");
+			stmt.setString(1, hash);
+			stmt.setInt(2, idPersona);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataPersona.actualizarContrasenia", e);
+		} finally {
+			try {
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+	}
 	
 	public Persona getById(int id) {
 		DataRol dr=new DataRol();
