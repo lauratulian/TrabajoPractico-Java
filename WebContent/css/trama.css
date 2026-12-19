@@ -315,60 +315,141 @@ h6, .card-title {
 .pila-tapas .tapa-libro:nth-child(2) { left: 32%; top: 10px; transform: rotate(2deg); z-index: 2; }
 .pila-tapas .tapa-libro:nth-child(3) { left: 58%; top: 50px; transform: rotate(9deg); }
 
-/* ---------- Banners de la portada ---------- */
+/* ---------- Atajos de la portada: toda la tarjeta es el link ---------- */
 
-.banner {
+.atajo {
     position: relative;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.25rem;
+    align-items: center;
+    gap: 1.5rem;
     height: 100%;
-    min-height: 220px;
-    padding: 1.75rem;
+    min-height: 176px;
+    padding: 1.5rem 1.75rem;
     border-radius: 1rem;
     overflow: hidden;
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease;
 }
 
-.banner h3 {
-    font-size: 1.6rem;
-    line-height: 1.1;
-    max-width: 13ch;
-    margin: 0;
+.atajo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(11, 14, 34, .14);
 }
 
-.banner p {
-    margin: .5rem 0 0;
-    max-width: 30ch;
+.atajo:focus-visible {
+    outline: 3px solid var(--agua);
+    outline-offset: 3px;
 }
 
-.banner .btn {
-    align-self: flex-start;
+/* Logo a la izquierda, separado del texto por una línea fina */
+.atajo-marca {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    padding-right: 1.6rem;
+    border-right: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.atajo-marca svg {
+    width: 60px;
+}
+
+.atajo-marca span {
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.atajo-texto {
     position: relative;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .85rem;
 }
 
-/* Libro del logo grande, de fondo, en la esquina */
-.banner::after {
+.atajo-titulo {
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    font-size: 1.45rem;
+    line-height: 1.12;
+    letter-spacing: -.02em;
+}
+
+.atajo-indicacion {
+    display: inline-flex;
+    gap: .4rem;
+    font-weight: 600;
+    font-size: .92rem;
+}
+
+.atajo-indicacion span {
+    transition: transform .2s;
+}
+
+.atajo:hover .atajo-indicacion span {
+    transform: translateX(4px);
+}
+
+/* Dos aros finos en la esquina */
+.atajo::before,
+.atajo::after {
     content: "";
     position: absolute;
-    right: -28px;
-    bottom: -34px;
-    width: 170px;
-    height: 170px;
-    background: currentColor;
-    opacity: .1;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 15H9v32c8-2 16-1 23 4M32 15h23v32c-8-2-16-1-23 4M32 15v36'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 15H9v32c8-2 16-1 23 4M32 15h23v32c-8-2-16-1-23 4M32 15v36'/%3E%3C/svg%3E") center / contain no-repeat;
+    border-radius: 50%;
+    pointer-events: none;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
 
-.banner-tinta { background: var(--tinta); color: #fff; }
-.banner-tinta p { color: rgba(255, 255, 255, .75); }
+.atajo::before { right: -60px; bottom: -80px; width: 190px; height: 190px; }
+.atajo::after  { right: -95px; bottom: -115px; width: 260px; height: 260px; border-color: color-mix(in srgb, currentColor 9%, transparent); }
 
-.banner-agua { background: var(--agua); color: var(--tinta); }
+.atajo-tinta { background: var(--tinta); color: #fff; }
+.atajo-tinta .cinta { fill: var(--coral); }
+.atajo-tinta .atajo-indicacion { color: var(--agua); }
 
-.banner-coral { background: var(--coral); color: #fff; }
-.banner-coral p { color: rgba(255, 255, 255, .88); }
+.atajo-coral { background: var(--coral); color: #fff; }
+.atajo-coral .cinta { fill: var(--tinta); }
+
+/* Tarjeta del local: dibujo de la fachada a la izquierda */
+.atajo-local {
+    justify-content: flex-end;
+    background: var(--papel);
+    color: var(--indigo);
+}
+
+.atajo-local::before,
+.atajo-local::after {
+    display: none;
+}
+
+.atajo-local .atajo-titulo { color: var(--tinta); }
+.atajo-local .atajo-texto { max-width: 44%; }
+
+.fachada {
+    position: absolute;
+    left: 4%;
+    bottom: 0;
+    width: 46%;
+    transition: transform .3s ease;
+}
+
+.atajo-local:hover .fachada {
+    transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atajo,
+    .atajo-indicacion span,
+    .fachada {
+        transition: none;
+    }
+}
 
 .btn-tinta {
     --bs-btn-bg: var(--tinta);
@@ -1071,3 +1152,158 @@ h6, .card-title {
         transition: none !important;
     }
 }
+
+/* ============================================================
+   Admin: listas (categorías, autores, editoriales, clientes, locales)
+   ============================================================ */
+.cabecera-lista {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.cabecera-lista h1 { margin: 0; }
+.cabecera-lista p { margin: .15rem 0 0; color: var(--bs-secondary-color); }
+
+.barra-lista {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+.barra-lista .buscador { flex: 1 1 260px; }
+
+/* Control segmentado: Activos / Dados de baja / Todos */
+.segmentado {
+    display: inline-flex;
+    background: var(--papel);
+    border-radius: 2rem;
+    padding: .2rem;
+}
+.segmentado button {
+    border: 0;
+    background: transparent;
+    color: var(--indigo);
+    font-weight: 600;
+    font-size: .88rem;
+    padding: .35rem .9rem;
+    border-radius: 2rem;
+}
+.segmentado button span { opacity: .6; margin-left: .25rem; font-weight: 500; }
+.segmentado button[aria-pressed="true"] {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(11, 14, 34, .12);
+}
+
+/* Alta desplegable arriba de la tabla */
+.panel-alta {
+    background: #fff;
+    border: 1px solid var(--bs-border-color);
+    border-left: 4px solid var(--coral);
+    border-radius: .75rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+/* Edición en la misma fila */
+.fila-edicion > td { background: #FBFAFD !important; }
+.fila-edicion input { max-width: 340px; }
+
+.cant-libros { font-weight: 600; text-decoration: none; }
+.cant-libros.cero { color: var(--bs-secondary-color); font-weight: 400; }
+
+.en-uso {
+    display: inline-block;
+    font-size: .82rem;
+    color: var(--bs-secondary-color);
+    padding: 0 .5rem;
+    cursor: help;
+}
+
+/* Iniciales de cada cliente */
+.avatar {
+    flex: none;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--fuente-titulos);
+    font-weight: 700;
+    font-size: .85rem;
+    color: #fff;
+    background: var(--indigo);
+}
+.avatar.av-1 { background: var(--coral); }
+.avatar.av-2 { background: #1E5F67; }
+
+.rol {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 600;
+    border-radius: 2rem;
+    padding: .15rem .6rem;
+    background: var(--papel);
+    color: var(--indigo);
+}
+.rol-admin { background: var(--tinta); color: #fff; }
+
+/* Locales en tarjetas */
+.tarjeta-local {
+    background: #fff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .75rem;
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.tarjeta-local h2 { font-size: 1.15rem; margin-bottom: .75rem; }
+.tarjeta-local dl { margin: 0 0 1rem; display: grid; grid-template-columns: auto 1fr; gap: .35rem .75rem; font-size: .92rem; }
+.tarjeta-local dt { color: var(--bs-secondary-color); font-weight: 500; }
+.tarjeta-local dd { margin: 0; }
+.tarjeta-local .acciones-local { margin-top: auto; display: flex; gap: .5rem; }
+.tarjeta-local.nueva {
+    border: 2px dashed var(--bs-border-color);
+    background: transparent;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--indigo);
+    font-weight: 600;
+    text-decoration: none;
+    min-height: 200px;
+}
+.tarjeta-local.nueva:hover { border-color: var(--indigo); background: #fff; }
+
+/* Paginación de las listas del admin */
+.paginador {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .25rem;
+}
+.paginador-info { color: var(--bs-secondary-color); font-size: .9rem; }
+.paginador-botones { display: flex; gap: .3rem; }
+.paginador-botones button {
+    min-width: 2.2rem;
+    height: 2.2rem;
+    border: 1px solid var(--bs-border-color);
+    background: #fff;
+    color: var(--indigo);
+    border-radius: 2rem;
+    font-weight: 600;
+}
+.paginador-botones button:hover:not(:disabled) { border-color: var(--indigo); }
+.paginador-botones button[aria-current="page"] {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #fff;
+}
+.paginador-botones button:disabled { opacity: .4; }

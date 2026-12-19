@@ -43,9 +43,17 @@
         <div class="alert alert-light border">Todavía no cargaste libros. Empezá con "Nuevo libro".</div>
     <% } else { %>
 
-    <label for="buscarLibro" class="visually-hidden">Buscar libro</label>
-    <input type="search" id="buscarLibro" class="form-control buscador mb-3"
-           placeholder="Buscar por título, autor, editorial o ISBN">
+    <div data-lista="tablaLibros">
+    <div class="barra-lista">
+        <label for="buscarLibro" class="visually-hidden">Buscar libro</label>
+        <input type="search" id="buscarLibro" class="form-control buscador"
+               placeholder="Buscar por título, autor, editorial o ISBN">
+        <div class="segmentado" role="group" aria-label="Mostrar">
+            <button type="button" data-estado="activo" aria-pressed="true">Activos<span><%= libros.size() - dadosDeBaja %></span></button>
+            <button type="button" data-estado="baja" aria-pressed="false">Dados de baja<span><%= dadosDeBaja %></span></button>
+            <button type="button" data-estado="todos" aria-pressed="false">Todos</button>
+        </div>
+    </div>
 
     <div class="table-responsive">
         <table class="table align-middle" id="tablaLibros">
@@ -63,7 +71,7 @@
                     String texto = (lib.getTitulo() + " " + lib.getAutor().getDescripcion() + " "
                             + lib.getEditorial().getDescripcion() + " " + (lib.getIsbn() != null ? lib.getIsbn() : "")).toLowerCase();
                 %>
-                <tr data-buscar="<%= Html.escapar(texto) %>" class="<%= lib.isActivo() ? "" : "fila-baja" %>">
+                <tr data-buscar="<%= Html.escapar(texto) %>" data-estado="<%= lib.isActivo() ? "activo" : "baja" %>" class="<%= lib.isActivo() ? "" : "fila-baja" %>">
                     <td>
                         <div class="d-flex align-items-center gap-3">
                             <div class="mini-tapa tapa-<%= lib.getId() % 3 %>">
@@ -95,7 +103,8 @@
                            href="<%= ctx %>/libros?accion=Editar&id=<%= lib.getId() %>">Editar</a>
                         <% if (lib.isActivo()) { %>
                             <form action="<%= ctx %>/libros" method="post" class="d-inline"
-                                  onsubmit="return confirm('¿Dar de baja el libro? Deja de aparecer en el catálogo, pero sigue en los pedidos.');">
+                                  data-confirmar="¿Dar de baja «<%= Html.escapar(lib.getTitulo()) %>»? Deja de aparecer en el catálogo, pero sigue en los pedidos."
+                                  onsubmit="return confirm(this.dataset.confirmar);">
                                 <input type="hidden" name="accion" value="Baja">
                                 <input type="hidden" name="id" value="<%= lib.getId() %>">
                                 <button type="submit" class="btn btn-danger btn-sm">Dar de baja</button>
@@ -113,23 +122,13 @@
             </tbody>
         </table>
     </div>
-    <p id="sinResultados" class="text-muted d-none">No hay libros que coincidan con la búsqueda.</p>
+    <div class="paginador d-none"></div>
+    <p id="tablaLibrosVacio" class="text-muted d-none">No hay libros que coincidan con la búsqueda.</p>
+    </div>
 
-    <script>
-        // Filtra las filas en el navegador, sin volver a consultar al servidor
-        document.getElementById('buscarLibro').addEventListener('input', function () {
-            var texto = this.value.trim().toLowerCase();
-            var visibles = 0;
-            document.querySelectorAll('#tablaLibros tbody tr').forEach(function (fila) {
-                var coincide = fila.dataset.buscar.indexOf(texto) !== -1;
-                fila.classList.toggle('d-none', !coincide);
-                if (coincide) { visibles++; }
-            });
-            document.getElementById('sinResultados').classList.toggle('d-none', visibles > 0);
-        });
-    </script>
+    <script src="<%= ctx %>/js/listas.js"></script>
     <% } %>
 </div>
 
 <jsp:include page="finAdmin.jsp"/>
-<jsp:include page="footer.jsp"/>
+<jsp:include page="footer.jsp"/>

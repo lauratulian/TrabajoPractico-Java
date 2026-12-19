@@ -1,11 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="entities.Rol" %>
 <%@ page import="java.util.LinkedList" %>
+<%@ page import="util.Html" %>
 <%
     LinkedList<Rol> lista = (LinkedList<Rol>) request.getAttribute("roles");
     Rol enEdicion = (Rol) request.getAttribute("rol");
-    boolean esAlta = (enEdicion == null || enEdicion.getId() == 0);
-    String descripcion = (enEdicion != null && enEdicion.getDescripcion() != null) ? enEdicion.getDescripcion() : "";
+    boolean editando = enEdicion != null && enEdicion.getId() != 0;
+    boolean altaConError = enEdicion != null && enEdicion.getId() == 0;
     String error = (String) request.getAttribute("error");
     String ctx = request.getContextPath();
 %>
@@ -13,83 +14,81 @@
 <jsp:include page="menuAdmin.jsp"><jsp:param name="activo" value="roles"/></jsp:include>
 
 <div class="container my-4">
-    <h3 class="mb-3">Roles</h3>
+
+    <div class="cabecera-lista">
+        <div>
+            <h1 class="h3">Roles</h1>
+            <p><%= lista.size() %> roles · los roles del sistema no se pueden eliminar</p>
+        </div>
+        <button class="btn btn-primary btn-flecha" type="button" data-bs-toggle="collapse"
+                data-bs-target="#panelAlta" aria-expanded="<%= altaConError %>">Nuevo rol</button>
+    </div>
 
     <jsp:include page="mensaje.jsp"/>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title mb-3"><%= esAlta ? "Nuevo rol" : "Editar rol" %></h5>
-
-                    <% if (error != null) { %>
-                        <div class="alert alert-danger py-2"><%= error %></div>
-                    <% } %>
-
-                    <form action="<%= ctx %>/roles" method="post">
-                        <input type="hidden" name="accion" value="<%= esAlta ? "Agregar" : "Actualizar" %>">
-                        <% if (!esAlta) { %>
-                            <input type="hidden" name="id" value="<%= enEdicion.getId() %>">
-                        <% } %>
-
-                        <div class="mb-3">
-                            <label class="form-label">Descripción *</label>
-                            <input type="text" name="txtDescripcion" value="<%= descripcion %>"
-                                   class="form-control" maxlength="50" required autofocus>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <% if (!esAlta) { %>
-                                <a href="<%= ctx %>/roles" class="btn btn-outline-secondary">Cancelar</a>
-                            <% } else { %>
-                                <span></span>
-                            <% } %>
-                            <button type="submit" class="btn btn-success">
-                                <%= esAlta ? "Agregar" : "Guardar cambios" %>
-                            </button>
-                        </div>
-                    </form>
-                </div>
+    <div id="panelAlta" class="collapse <%= altaConError ? "show" : "" %>">
+        <form action="<%= ctx %>/roles" method="post" class="panel-alta d-flex flex-wrap align-items-end gap-2">
+            <input type="hidden" name="accion" value="Agregar">
+            <div class="flex-grow-1" style="max-width: 420px">
+                <label class="form-label small mb-1" for="nuevoRol">Nombre del rol</label>
+                <input type="text" id="nuevoRol" name="txtDescripcion" class="form-control" maxlength="50" required
+                       value="<%= altaConError ? Html.escapar(enEdicion.getDescripcion()) : "" %>">
             </div>
-        </div>
+            <button type="submit" class="btn btn-primary">Agregar</button>
+            <% if (altaConError && error != null) { %>
+                <div class="w-100 text-danger small"><%= Html.escapar(error) %></div>
+            <% } %>
+        </form>
+    </div>
 
-        <div class="col-md-8">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Descripción</th>
-                        <th class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% for (Rol item : lista) { %>
-                    <tr class="<%= (!esAlta && item.getId() == enEdicion.getId()) ? "table-warning" : "" %>">
-                        <td><%= item.getId() %></td>
-                        <td>
-                            <%= item.getDescripcion() %>
-                            <% if (item.getId() == 1 || item.getId() == 2) { %>
-                                <span class="badge bg-secondary ms-1">Sistema</span>
-                            <% } %>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-warning btn-sm"
-                               href="<%= ctx %>/roles?accion=Editar&id=<%= item.getId() %>">Editar</a>
-                            <% if (item.getId() != 1 && item.getId() != 2) { %>
-                            <form action="<%= ctx %>/roles" method="post" class="d-inline"
-                                  onsubmit="return confirm('¿Eliminar el rol?');">
-                                <input type="hidden" name="accion" value="Eliminar">
-                                <input type="hidden" name="id" value="<%= item.getId() %>">
-                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                            </form>
-                            <% } %>
-                        </td>
-                    </tr>
-                    <% } %>
-                </tbody>
-            </table>
-        </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Rol</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            <% for (Rol item : lista) {
+                boolean delSistema = item.getId() == 1 || item.getId() == 2;
+                if (editando && item.getId() == enEdicion.getId()) { %>
+                <tr class="fila-edicion">
+                    <td colspan="2">
+                        <form action="<%= ctx %>/roles" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                            <input type="hidden" name="accion" value="Actualizar">
+                            <input type="hidden" name="id" value="<%= item.getId() %>">
+                            <label for="editRol" class="visually-hidden">Nombre del rol</label>
+                            <input type="text" id="editRol" name="txtDescripcion" class="form-control" maxlength="50" required autofocus
+                                   value="<%= Html.escapar(enEdicion.getDescripcion()) %>">
+                            <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+                            <a href="<%= ctx %>/roles" class="btn btn-outline-secondary btn-sm">Cancelar</a>
+                            <% if (error != null) { %><span class="text-danger small"><%= Html.escapar(error) %></span><% } %>
+                        </form>
+                    </td>
+                </tr>
+            <% } else { %>
+                <tr>
+                    <td>
+                        <span class="rol <%= item.getId() == 1 ? "rol-admin" : "" %>"><%= Html.escapar(item.getDescripcion()) %></span>
+                        <% if (delSistema) { %><small class="text-muted ms-2">Del sistema</small><% } %>
+                    </td>
+                    <td class="text-end text-nowrap acciones">
+                        <a class="btn btn-warning btn-sm" href="<%= ctx %>/roles?accion=Editar&id=<%= item.getId() %>">Editar</a>
+                        <% if (!delSistema) { %>
+                        <form action="<%= ctx %>/roles" method="post" class="d-inline"
+                              data-confirmar="¿Eliminar el rol «<%= Html.escapar(item.getDescripcion()) %>»?"
+                              onsubmit="return confirm(this.dataset.confirmar);">
+                            <input type="hidden" name="accion" value="Eliminar">
+                            <input type="hidden" name="id" value="<%= item.getId() %>">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                        <% } %>
+                    </td>
+                </tr>
+            <% } } %>
+            </tbody>
+        </table>
     </div>
 </div>
 

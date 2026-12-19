@@ -5,66 +5,61 @@
 <%
     LinkedList<Autor> lista = (LinkedList<Autor>) request.getAttribute("autores");
     Autor enEdicion = (Autor) request.getAttribute("autor");
-    boolean esAlta = (enEdicion == null || enEdicion.getId() == 0);
-    String descripcion = (enEdicion != null && enEdicion.getDescripcion() != null) ? enEdicion.getDescripcion() : "";
+    boolean editando = enEdicion != null && enEdicion.getId() != 0;
+    boolean altaConError = enEdicion != null && enEdicion.getId() == 0;
     String error = (String) request.getAttribute("error");
     String ctx = request.getContextPath();
     int dadosDeBaja = 0;
     for (Autor item : lista) {
         if (!item.isActivo()) { dadosDeBaja++; }
     }
+    int activos = lista.size() - dadosDeBaja;
 %>
 <jsp:include page="header.jsp"/>
 <jsp:include page="menuAdmin.jsp"><jsp:param name="activo" value="autores"/></jsp:include>
 
 <div class="container my-4">
-    <h3 class="mb-1">Autores</h3>
-    <p class="text-muted mb-4">
-        <%= lista.size() - dadosDeBaja %> activos<% if (dadosDeBaja > 0) { %> · <%= dadosDeBaja %> dados de baja<% } %>
-    </p>
+
+    <div class="cabecera-lista">
+        <div>
+            <h1 class="h3">Autores</h1>
+            <p><%= activos %> activos<% if (dadosDeBaja > 0) { %> · <%= dadosDeBaja %> <%= dadosDeBaja == 1 ? "dado" : "dados" %> de baja<% } %></p>
+        </div>
+        <button class="btn btn-primary btn-flecha" type="button" data-bs-toggle="collapse"
+                data-bs-target="#panelAlta" aria-expanded="<%= altaConError %>">Nuevo autor</button>
+    </div>
 
     <jsp:include page="mensaje.jsp"/>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title mb-3"><%= esAlta ? "Nuevo autor" : "Editar autor" %></h5>
+    <div id="panelAlta" class="collapse <%= altaConError ? "show" : "" %>">
+        <form action="<%= ctx %>/autores" method="post" class="panel-alta d-flex flex-wrap align-items-end gap-2">
+            <input type="hidden" name="accion" value="Agregar">
+            <div class="flex-grow-1" style="max-width: 420px">
+                <label class="form-label small mb-1" for="nuevoNombre">Nombre del autor</label>
+                <input type="text" id="nuevoNombre" name="txtDescripcion" class="form-control" maxlength="100" required
+                       value="<%= altaConError ? Html.escapar(enEdicion.getDescripcion()) : "" %>">
+            </div>
+            <button type="submit" class="btn btn-primary">Agregar</button>
+            <% if (altaConError && error != null) { %>
+                <div class="w-100 text-danger small"><%= Html.escapar(error) %></div>
+            <% } %>
+        </form>
+    </div>
 
-                    <% if (error != null) { %>
-                        <div class="alert alert-danger py-2"><%= Html.escapar(error) %></div>
-                    <% } %>
-
-                    <form action="<%= ctx %>/autores" method="post">
-                        <input type="hidden" name="accion" value="<%= esAlta ? "Agregar" : "Actualizar" %>">
-                        <% if (!esAlta) { %>
-                            <input type="hidden" name="id" value="<%= enEdicion.getId() %>">
-                        <% } %>
-
-                        <div class="mb-3">
-                            <label class="form-label">Nombre *</label>
-                            <input type="text" name="txtDescripcion" value="<%= Html.escapar(descripcion) %>"
-                                   class="form-control" maxlength="100" required autofocus>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <% if (!esAlta) { %>
-                                <a href="<%= ctx %>/autores" class="btn btn-outline-secondary">Cancelar</a>
-                            <% } else { %>
-                                <span></span>
-                            <% } %>
-                            <button type="submit" class="btn btn-success">
-                                <%= esAlta ? "Agregar" : "Guardar cambios" %>
-                            </button>
-                        </div>
-                    </form>
-                </div>
+    <div data-lista="tablaAutores">
+        <div class="barra-lista">
+            <label for="buscarItem" class="visually-hidden">Buscar autor</label>
+            <input type="search" id="buscarItem" class="form-control buscador" placeholder="Buscar autor">
+            <div class="segmentado" role="group" aria-label="Mostrar">
+                <button type="button" data-estado="activo" aria-pressed="true">Activos<span><%= activos %></span></button>
+                <button type="button" data-estado="baja" aria-pressed="false">Dados de baja<span><%= dadosDeBaja %></span></button>
+                <button type="button" data-estado="todos" aria-pressed="false">Todos</button>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
+        <div class="table-responsive">
+            <table class="table align-middle" id="tablaAutores">
+                <thead>
                     <tr>
                         <th>Nombre</th>
                         <th>Libros activos</th>
@@ -73,23 +68,41 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <% for (Autor item : lista) {
-                        String clase = !item.isActivo() ? "fila-baja"
-                                : (!esAlta && item.getId() == enEdicion.getId()) ? "table-warning" : "";
-                    %>
-                    <tr class="<%= clase %>">
-                        <td><%= Html.escapar(item.getDescripcion()) %></td>
-                        <td><%= item.getCantidadLibros() %></td>
+                <% for (Autor item : lista) {
+                    String estado = item.isActivo() ? "activo" : "baja";
+                    String buscar = Html.escapar(item.getDescripcion().toLowerCase());
+                    if (editando && item.getId() == enEdicion.getId()) { %>
+                    <tr class="fila-edicion" data-buscar="<%= buscar %>" data-estado="<%= estado %>">
+                        <td colspan="4">
+                            <form action="<%= ctx %>/autores" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                                <input type="hidden" name="accion" value="Actualizar">
+                                <input type="hidden" name="id" value="<%= item.getId() %>">
+                                <label for="editNombre" class="visually-hidden">Nombre</label>
+                                <input type="text" id="editNombre" name="txtDescripcion" class="form-control" maxlength="100" required autofocus
+                                       value="<%= Html.escapar(enEdicion.getDescripcion()) %>">
+                                <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+                                <a href="<%= ctx %>/autores" class="btn btn-outline-secondary btn-sm">Cancelar</a>
+                                <% if (error != null) { %><span class="text-danger small"><%= Html.escapar(error) %></span><% } %>
+                            </form>
+                        </td>
+                    </tr>
+                <% } else { %>
+                    <tr class="<%= item.isActivo() ? "" : "fila-baja" %>" data-buscar="<%= buscar %>" data-estado="<%= estado %>">
+                        <td class="fw-semibold"><%= Html.escapar(item.getDescripcion()) %></td>
                         <td>
-                            <% if (item.isActivo()) { %>
-                                <span class="estado estado-entregado">Activo</span>
+                            <% if (item.getCantidadLibros() > 0) { %>
+                                <a class="cant-libros" href="<%= ctx %>/controlador?menu=Catalogo&autor=<%= item.getId() %>" target="_blank">
+                                    <%= item.getCantidadLibros() %> <%= item.getCantidadLibros() == 1 ? "libro" : "libros" %></a>
                             <% } else { %>
-                                <span class="estado estado-cancelado">Dado de baja</span>
+                                <span class="cant-libros cero">Sin libros</span>
                             <% } %>
                         </td>
+                        <td>
+                            <span class="estado <%= item.isActivo() ? "estado-entregado" : "estado-cancelado" %>">
+                                <%= item.isActivo() ? "Activo" : "Dado de baja" %></span>
+                        </td>
                         <td class="text-end text-nowrap acciones">
-                            <a class="btn btn-warning btn-sm"
-                               href="<%= ctx %>/autores?accion=Editar&id=<%= item.getId() %>">Editar</a>
+                            <a class="btn btn-warning btn-sm" href="<%= ctx %>/autores?accion=Editar&id=<%= item.getId() %>">Editar</a>
                             <% if (!item.isActivo()) { %>
                                 <form action="<%= ctx %>/autores" method="post" class="d-inline">
                                     <input type="hidden" name="accion" value="Reactivar">
@@ -97,14 +110,11 @@
                                     <button type="submit" class="btn btn-warning btn-sm">Reactivar</button>
                                 </form>
                             <% } else if (item.getCantidadLibros() > 0) { %>
-                                <%-- Regla: no se puede dar de baja si tiene libros activos --%>
-                                <span class="d-inline-block" tabindex="0"
-                                      title="Tiene libros activos. Primero dalos de baja o cambiales el autor.">
-                                    <button type="button" class="btn btn-danger btn-sm" disabled>Dar de baja</button>
-                                </span>
+                                <span class="en-uso" title="Tiene libros activos. Para darlo de baja, primero dalos de baja o cambiales el autor.">En uso</span>
                             <% } else { %>
                                 <form action="<%= ctx %>/autores" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Dar de baja el autor?');">
+                                      data-confirmar="¿Dar de baja «<%= Html.escapar(item.getDescripcion()) %>»?"
+                                      onsubmit="return confirm(this.dataset.confirmar);">
                                     <input type="hidden" name="accion" value="Baja">
                                     <input type="hidden" name="id" value="<%= item.getId() %>">
                                     <button type="submit" class="btn btn-danger btn-sm">Dar de baja</button>
@@ -112,12 +122,15 @@
                             <% } %>
                         </td>
                     </tr>
-                    <% } %>
+                <% } } %>
                 </tbody>
             </table>
         </div>
+        <div class="paginador d-none"></div>
+        <p id="tablaAutoresVacio" class="text-muted d-none">No hay autores que coincidan.</p>
     </div>
 </div>
 
+<script src="<%= ctx %>/js/listas.js"></script>
 <jsp:include page="finAdmin.jsp"/>
 <jsp:include page="footer.jsp"/>
