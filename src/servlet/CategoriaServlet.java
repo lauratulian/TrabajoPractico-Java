@@ -43,8 +43,11 @@ public class CategoriaServlet extends HttpServlet {
 
         if ("Agregar".equals(accion) || "Actualizar".equals(accion)) {
             guardar(request, response, "Agregar".equals(accion));
-        } else if ("Eliminar".equals(accion)) {
-            eliminar(request, response);
+        } else if ("Baja".equals(accion)) {
+            darDeBaja(request, response);
+        } else if ("Reactivar".equals(accion)) {
+            categoriaLogic.reactivar(leerId(request));
+            redirigirConMensaje(request, response, "Categoría reactivada.", "success");
         } else {
             response.sendRedirect(request.getContextPath() + "/categorias");
         }
@@ -63,7 +66,10 @@ public class CategoriaServlet extends HttpServlet {
         if (categoria.getDescripcion() == null || categoria.getDescripcion().isEmpty()) {
             error = "La descripción es obligatoria.";
         } else if (categoriaLogic.existeDescripcion(categoria.getDescripcion(), categoria.getId())) {
-            error = "Ya existe una categoría con ese nombre.";
+            Categoria existente = categoriaLogic.getByDesc(categoria.getDescripcion());
+            error = existente.isActivo()
+                    ? "Ya existe una categoría con ese nombre."
+                    : "Ya existe una categoría con ese nombre, pero está dada de baja. Reactivala desde la lista.";
         }
 
         if (error != null) {
@@ -82,17 +88,16 @@ public class CategoriaServlet extends HttpServlet {
         }
     }
 
-    private void eliminar(HttpServletRequest request, HttpServletResponse response)
+    private void darDeBaja(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
-        Categoria categoria = new Categoria();
-        categoria.setId(leerId(request));
-
-        if (categoriaLogic.delete(categoria)) {
-            redirigirConMensaje(request, response, "Categoría eliminada.", "success");
+        int librosActivos = categoriaLogic.darDeBaja(leerId(request));
+        if (librosActivos == 0) {
+            redirigirConMensaje(request, response, "Categoría dada de baja.", "success");
         } else {
             redirigirConMensaje(request, response,
-                    "No se puede eliminar: hay libros en esa categoría.", "danger");
+                    "No se puede dar de baja: tiene " + librosActivos + (librosActivos == 1 ? " libro activo" : " libros activos")
+                    + ". Primero dalos de baja o cambiales la categoría.", "warning");
         }
     }
 

@@ -69,8 +69,10 @@ public class ClienteServlet extends HttpServlet {
             agregar(request, response);
         } else if ("Actualizar".equals(accion)) {
             actualizar(request, response);
-        } else if ("Eliminar".equals(accion)) {
-            eliminar(request, response);
+        } else if ("Baja".equals(accion)) {
+            darDeBaja(request, response);
+        } else if ("Reactivar".equals(accion)) {
+            reactivar(request, response);
         } else if ("GuardarRoles".equals(accion)) {
             guardarRoles(request, response);
         } else {
@@ -115,25 +117,27 @@ public class ClienteServlet extends HttpServlet {
         redirigirConMensaje(request, response, "Cliente actualizado correctamente.", "success");
     }
 
-    private void eliminar(HttpServletRequest request, HttpServletResponse response)
+    private void darDeBaja(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
         int id = leerId(request);
         Persona usuario = AccesoFilter.getUsuario(request);
 
         if (usuario != null && usuario.getId() == id) {
-            redirigirConMensaje(request, response, "No podés eliminar tu propio usuario.", "warning");
+            redirigirConMensaje(request, response, "No podés dar de baja tu propio usuario.", "warning");
             return;
         }
 
-        Persona p = new Persona();
-        p.setId(id);
-        if (personaLogic.delete(p)) {
-            redirigirConMensaje(request, response, "Cliente eliminado.", "success");
-        } else {
-            redirigirConMensaje(request, response,
-                    "No se puede eliminar: el cliente tiene pedidos registrados.", "danger");
-        }
+        personaLogic.darDeBaja(id);
+        redirigirConMensaje(request, response,
+                "Cliente dado de baja. Ya no puede ingresar, pero sus pedidos se conservan.", "success");
+    }
+
+    private void reactivar(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+
+        personaLogic.reactivar(leerId(request));
+        redirigirConMensaje(request, response, "Cliente reactivado. Ya puede volver a ingresar.", "success");
     }
 
     private void guardarRoles(HttpServletRequest request, HttpServletResponse response)

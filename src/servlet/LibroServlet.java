@@ -45,7 +45,7 @@ public class LibroServlet extends HttpServlet {
         String accion = request.getParameter("accion");
 
         if ("Nuevo".equals(accion)) {
-            request.setAttribute("categorias", categoriaLogic.getAll());
+            request.setAttribute("categorias", categoriaLogic.getActivos());
             request.getRequestDispatcher("pages/FormLibro.jsp").forward(request, response);
             return;
         }
@@ -57,7 +57,7 @@ public class LibroServlet extends HttpServlet {
                 return;
             }
             request.setAttribute("libro", libro);
-            request.setAttribute("categorias", categoriaLogic.getAll());
+            request.setAttribute("categorias", categoriaLogic.getActivos());
             request.getRequestDispatcher("pages/FormLibro.jsp").forward(request, response);
             return;
         }
@@ -76,8 +76,17 @@ public class LibroServlet extends HttpServlet {
             guardar(request, response, true);
         } else if ("Actualizar".equals(accion)) {
             guardar(request, response, false);
-        } else if ("Eliminar".equals(accion)) {
-            eliminar(request, response);
+        } else if ("Baja".equals(accion)) {
+            libroLogic.darDeBaja(leerEntero(request.getParameter("id")));
+            redirigirConMensaje(request, response,
+                    "Libro dado de baja. Ya no aparece en el catálogo, pero sigue en los pedidos.", "success");
+        } else if ("Reactivar".equals(accion)) {
+            String error = libroLogic.reactivar(leerEntero(request.getParameter("id")));
+            if (error == null) {
+                redirigirConMensaje(request, response, "Libro reactivado. Ya aparece de nuevo en el catálogo.", "success");
+            } else {
+                redirigirConMensaje(request, response, error, "warning");
+            }
         } else if ("BuscarTapas".equals(accion)) {
             buscarTapas(request, response);
         } else {
@@ -153,20 +162,6 @@ public class LibroServlet extends HttpServlet {
         }
     }
 
-    private void eliminar(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
-
-        Libro libro = new Libro();
-        libro.setId(leerEntero(request.getParameter("id")));
-
-        if (libroLogic.delete(libro)) {
-            redirigirConMensaje(request, response, "Libro eliminado.", "success");
-        } else {
-            redirigirConMensaje(request, response,
-                    "No se puede eliminar: el libro forma parte de pedidos registrados.", "danger");
-        }
-    }
-
     private String leerFormulario(HttpServletRequest request, Libro libro) {
         libro.setTitulo(limpiar(request.getParameter("txtTitulo")));
         libro.setDescripcion(limpiar(request.getParameter("txtDescripcion")));
@@ -232,7 +227,7 @@ public class LibroServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setAttribute("error", error);
         request.setAttribute("libro", libro);
-        request.setAttribute("categorias", categoriaLogic.getAll());
+        request.setAttribute("categorias", categoriaLogic.getActivos());
         request.getRequestDispatcher("pages/FormLibro.jsp").forward(request, response);
     }
 
@@ -260,6 +255,10 @@ public class LibroServlet extends HttpServlet {
             autor = new Autor();
             autor.setDescripcion(descripcion);
             autorLogic.add(autor);
+        } else if (!autor.isActivo()) {
+            // Si cargan un libro con un autor dado de baja, vuelve a estar activo
+            autorLogic.reactivar(autor.getId());
+            autor.setActivo(true);
         }
         return autor;
     }
@@ -270,6 +269,10 @@ public class LibroServlet extends HttpServlet {
             editorial = new Editorial();
             editorial.setDescripcion(descripcion);
             editorialLogic.add(editorial);
+        } else if (!editorial.isActivo()) {
+            // Si cargan un libro con una editorial dada de baja, vuelve a estar activa
+            editorialLogic.reactivar(editorial.getId());
+            editorial.setActivo(true);
         }
         return editorial;
     }

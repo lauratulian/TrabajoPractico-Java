@@ -3,6 +3,7 @@ package entities;
 public class Categoria {
 	private int id;
 	private String descripcion;
+	private boolean activo = true;
 	private int cantidadLibros;
 	
 	public int getId() {
@@ -22,6 +23,13 @@ public class Categoria {
 	}
 	public void setCantidadLibros(int cantidadLibros) {
 		this.cantidadLibros = cantidadLibros;
+	}
+	
+	public boolean isActivo() {
+		return activo;
+	}
+	public void setActivo(boolean activo) {
+		this.activo = activo;
 	}
 	
 	@Override

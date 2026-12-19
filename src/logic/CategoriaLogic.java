@@ -35,10 +35,27 @@ public class CategoriaLogic {
 		this.dataCategoria.update(categoria);
 	}
 	
-	public boolean delete(Categoria categoria)
-    {
-         return this.dataCategoria.remove(categoria);
-    }
+	/** Las activas, para formularios y filtros. */
+	public LinkedList<Categoria> getActivos() {
+		return this.dataCategoria.getActivos();
+	}
+
+	/**
+	 * Regla de negocio: no se puede dar de baja si tiene libros activos,
+	 * porque esos libros quedarían en el catálogo con un dato dado de baja.
+	 * Devuelve la cantidad de libros que lo impiden (0 = se dio de baja).
+	 */
+	public int darDeBaja(int id) {
+		int libros = this.dataCategoria.contarLibrosActivos(id);
+		if (libros == 0) {
+			this.dataCategoria.cambiarActivo(id, false);
+		}
+		return libros;
+	}
+
+	public void reactivar(int id) {
+		this.dataCategoria.cambiarActivo(id, true);
+	}
 	
 	public boolean existeDescripcion(String descripcion, int idExcluir) {
 		Categoria c = this.dataCategoria.getByDesc(descripcion);

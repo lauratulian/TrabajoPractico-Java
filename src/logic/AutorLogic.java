@@ -35,10 +35,27 @@ public class AutorLogic {
 		this.dataAutor.update(autor);
 	}
 	
-	public boolean delete(Autor autor)
-    {
-        return this.dataAutor.remove(autor);
-    }
+	/** Las activas, para formularios y filtros. */
+	public LinkedList<Autor> getActivos() {
+		return this.dataAutor.getActivos();
+	}
+
+	/**
+	 * Regla de negocio: no se puede dar de baja si tiene libros activos,
+	 * porque esos libros quedarían en el catálogo con un dato dado de baja.
+	 * Devuelve la cantidad de libros que lo impiden (0 = se dio de baja).
+	 */
+	public int darDeBaja(int id) {
+		int libros = this.dataAutor.contarLibrosActivos(id);
+		if (libros == 0) {
+			this.dataAutor.cambiarActivo(id, false);
+		}
+		return libros;
+	}
+
+	public void reactivar(int id) {
+		this.dataAutor.cambiarActivo(id, true);
+	}
 	
 	public boolean existeDescripcion(String descripcion, int idExcluir) {
 		Autor encontrado = this.dataAutor.getByDesc(descripcion);

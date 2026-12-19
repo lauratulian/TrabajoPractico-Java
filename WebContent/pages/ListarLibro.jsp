@@ -8,8 +8,10 @@
     String ctx = request.getContextPath();
     final int STOCK_BAJO = 3;
     int conStockBajo = 0;
+    int dadosDeBaja = 0;
     for (Libro l : libros) {
-        if (l.getStock() <= STOCK_BAJO) { conStockBajo++; }
+        if (!l.isActivo()) { dadosDeBaja++; }
+        else if (l.getStock() <= STOCK_BAJO) { conStockBajo++; }
     }
 %>
 <jsp:include page="header.jsp"/>
@@ -32,6 +34,7 @@
     <p class="text-muted mb-4">
         <%= libros.size() %> <%= libros.size() == 1 ? "libro" : "libros" %>
         <% if (conStockBajo > 0) { %> · <%= conStockBajo %> con poco o nada de stock<% } %>
+        <% if (dadosDeBaja > 0) { %> · <%= dadosDeBaja %> dados de baja<% } %>
     </p>
 
     <jsp:include page="mensaje.jsp"/>
@@ -60,7 +63,7 @@
                     String texto = (lib.getTitulo() + " " + lib.getAutor().getDescripcion() + " "
                             + lib.getEditorial().getDescripcion() + " " + (lib.getIsbn() != null ? lib.getIsbn() : "")).toLowerCase();
                 %>
-                <tr data-buscar="<%= Html.escapar(texto) %>">
+                <tr data-buscar="<%= Html.escapar(texto) %>" class="<%= lib.isActivo() ? "" : "fila-baja" %>">
                     <td>
                         <div class="d-flex align-items-center gap-3">
                             <div class="mini-tapa tapa-<%= lib.getId() % 3 %>">
@@ -77,7 +80,9 @@
                     <td><%= Html.escapar(lib.getCategoria().getDescripcion()) %></td>
                     <td class="text-end text-nowrap"><%= Formato.moneda(lib.getPrecio()) %></td>
                     <td>
-                        <% if (lib.getStock() == 0) { %>
+                        <% if (!lib.isActivo()) { %>
+                            <span class="estado estado-cancelado">Dado de baja</span>
+                        <% } else if (lib.getStock() == 0) { %>
                             <span class="stock stock-cero">Sin stock</span>
                         <% } else if (lib.getStock() <= STOCK_BAJO) { %>
                             <span class="stock stock-bajo"><%= lib.getStock() %> · stock bajo</span>
@@ -85,15 +90,23 @@
                             <span class="stock stock-ok"><%= lib.getStock() %> unidades</span>
                         <% } %>
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end text-nowrap acciones">
                         <a class="btn btn-warning btn-sm"
                            href="<%= ctx %>/libros?accion=Editar&id=<%= lib.getId() %>">Editar</a>
-                        <form action="<%= ctx %>/libros" method="post" class="d-inline"
-                              onsubmit="return confirm('¿Eliminar el libro?');">
-                            <input type="hidden" name="accion" value="Eliminar">
-                            <input type="hidden" name="id" value="<%= lib.getId() %>">
-                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                        </form>
+                        <% if (lib.isActivo()) { %>
+                            <form action="<%= ctx %>/libros" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Dar de baja el libro? Deja de aparecer en el catálogo, pero sigue en los pedidos.');">
+                                <input type="hidden" name="accion" value="Baja">
+                                <input type="hidden" name="id" value="<%= lib.getId() %>">
+                                <button type="submit" class="btn btn-danger btn-sm">Dar de baja</button>
+                            </form>
+                        <% } else { %>
+                            <form action="<%= ctx %>/libros" method="post" class="d-inline">
+                                <input type="hidden" name="accion" value="Reactivar">
+                                <input type="hidden" name="id" value="<%= lib.getId() %>">
+                                <button type="submit" class="btn btn-warning btn-sm">Reactivar</button>
+                            </form>
+                        <% } %>
                     </td>
                 </tr>
                 <% } %>

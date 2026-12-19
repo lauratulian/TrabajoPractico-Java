@@ -769,6 +769,11 @@ h6, .card-title {
     max-width: 340px;
 }
 
+/* Filas dadas de baja (baja lógica): se ven atenuadas, pero las acciones no */
+.fila-baja > td:not(.acciones) {
+    opacity: .55;
+}
+
 .mini-tapa {
     position: relative;
     flex: none;

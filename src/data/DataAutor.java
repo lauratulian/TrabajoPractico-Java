@@ -3,7 +3,6 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
@@ -19,12 +18,14 @@ public class DataAutor {
 		
 		try {
 			stmt= DbConnector.getInstancia().getConn().createStatement();
-			rs= stmt.executeQuery("SELECT * FROM autor ORDER BY descripcion");
+			rs= stmt.executeQuery("SELECT x.*, COUNT(l.id_libro) AS cantidad FROM autor x LEFT JOIN libro l ON l.autor = x.id_autor AND l.activo = TRUE GROUP BY x.id_autor, x.descripcion, x.activo ORDER BY x.activo DESC, x.descripcion");
 			if(rs!=null) {
 				while(rs.next()) {
 					Autor autor =new Autor();
 					autor.setId(rs.getInt("id_autor"));
 					autor.setDescripcion(rs.getString("descripcion"));
+					autor.setActivo(rs.getBoolean("activo"));
+					autor.setCantidadLibros(rs.getInt("cantidad"));
 					autores.add(autor);
 				}
 			}
@@ -59,6 +60,7 @@ public class DataAutor {
 				autor=new Autor();
 				autor.setId(rs.getInt("id_autor"));
 				autor.setDescripcion(rs.getString("descripcion"));
+				autor.setActivo(rs.getBoolean("activo"));
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException("Error en DataAutor.getById", e);
@@ -89,6 +91,7 @@ public class DataAutor {
 				autor=new Autor();
 				autor.setId(rs.getInt("id_autor"));
 				autor.setDescripcion(rs.getString("descripcion"));
+				autor.setActivo(rs.getBoolean("activo"));
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException("Error en DataAutor.getByDesc", e);
@@ -118,6 +121,7 @@ public class DataAutor {
 				while(rs.next()) {
 					autor.setId(rs.getInt("id_autor"));
 					autor.setDescripcion(rs.getString("descripcion"));
+					autor.setActivo(rs.getBoolean("activo"));
 					lib.setAutor(autor);
 				}
 			}
@@ -187,25 +191,80 @@ public class DataAutor {
 		}
 	}
 	
-	public boolean remove(Autor autor) {
-		PreparedStatement stmt= null;
+	/**
+	 * Para los formularios y filtros del catálogo: solo autores activos.
+	 */
+	public LinkedList<Autor> getActivos() {
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+		LinkedList<Autor> lista = new LinkedList<>();
 		try {
-			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement("DELETE from autor WHERE id_autor=?");
-			stmt.setInt(1, autor.getId());
-			stmt.executeUpdate();
-			return true;
-		} catch (SQLIntegrityConstraintViolationException e) {
-            return false;
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT * FROM autor WHERE activo = TRUE ORDER BY descripcion");
+			rs = stmt.executeQuery();
+			while (rs.next()) {
+				Autor item = new Autor();
+				item.setId(rs.getInt("id_autor"));
+				item.setDescripcion(rs.getString("descripcion"));
+				item.setActivo(true);
+				lista.add(item);
+			}
 		} catch (SQLException e) {
-            throw new DataAccessException("Error en DataAutor.remove", e);
+			throw new DataAccessException("Error en DataAutor.getActivos", e);
 		} finally {
-            try {
-                if(stmt!=null)stmt.close();
-                DbConnector.getInstancia().releaseConn();
-            } catch (SQLException e) {
-            	e.printStackTrace();
-            }
+			try {
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lista;
+	}
+
+	/** Cuántos libros activos usan este autor. */
+	public int contarLibrosActivos(int id) {
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT COUNT(*) FROM libro WHERE autor = ? AND activo = TRUE");
+			stmt.setInt(1, id);
+			rs = stmt.executeQuery();
+			rs.next();
+			return rs.getInt(1);
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataAutor.contarLibrosActivos", e);
+		} finally {
+			try {
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
+	/** Baja lógica: no se borra, se marca como inactivo. */
+	public void cambiarActivo(int id, boolean activo) {
+		PreparedStatement stmt = null;
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE autor SET activo = ? WHERE id_autor = ?");
+			stmt.setBoolean(1, activo);
+			stmt.setInt(2, id);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataAutor.cambiarActivo", e);
+		} finally {
+			try {
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 }

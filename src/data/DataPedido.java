@@ -30,7 +30,7 @@ public class DataPedido {
 			conn.setAutoCommit(false);
 
 			descontar = conn.prepareStatement(
-					"UPDATE libro SET stock = stock - ? WHERE id_libro = ? AND stock >= ?");
+					"UPDATE libro SET stock = stock - ? WHERE id_libro = ? AND stock >= ? AND activo = TRUE");
 			for (LibroPedido item : pedido.getItems()) {
 				descontar.setInt(1, item.getCantidad());
 				descontar.setInt(2, item.getLibro().getId());

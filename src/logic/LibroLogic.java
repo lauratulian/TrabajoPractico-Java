@@ -56,9 +56,33 @@ public class LibroLogic {
 		this.dataLibro.update(libro);
 	}
 	
-	public boolean delete(Libro libro)
+	/** Baja lógica: sale del catálogo, pero sigue en los pedidos viejos. */
+	public void darDeBaja(int idLibro)
     {
-         return this.dataLibro.remove(libro);
+        this.dataLibro.cambiarActivo(idLibro, false);
+    }
+
+	/**
+	 * Regla de negocio: solo se reactiva si su categoría, autor y editorial están activos.
+	 * Devuelve null si se reactivó, o el motivo por el que no.
+	 */
+	public String reactivar(int idLibro)
+    {
+        Libro libro = this.dataLibro.getById(idLibro);
+        if (libro == null) {
+            return "El libro no existe.";
+        }
+        if (!libro.getCategoria().isActivo()) {
+            return "No se puede reactivar: la categoría \"" + libro.getCategoria().getDescripcion() + "\" está dada de baja.";
+        }
+        if (!libro.getAutor().isActivo()) {
+            return "No se puede reactivar: el autor \"" + libro.getAutor().getDescripcion() + "\" está dado de baja.";
+        }
+        if (!libro.getEditorial().isActivo()) {
+            return "No se puede reactivar: la editorial \"" + libro.getEditorial().getDescripcion() + "\" está dada de baja.";
+        }
+        this.dataLibro.cambiarActivo(idLibro, true);
+        return null;
     }
 	
     public LinkedList<Libro> getNovedades()
@@ -85,7 +109,7 @@ public class LibroLogic {
     public int[] completarTapas(BuscadorTapas buscador)
     {
         List<Libro> sinImagen = this.dataLibro.getAll().stream()
-                .filter(l -> l.getImagen() == null || l.getImagen().isEmpty())
+                .filter(l -> l.isActivo() && (l.getImagen() == null || l.getImagen().isEmpty()))
                 .collect(Collectors.toList());
 
         // 1. Las búsquedas en internet van en paralelo (cada una tarda alrededor de un segundo)

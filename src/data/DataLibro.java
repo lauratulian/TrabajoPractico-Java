@@ -3,7 +3,6 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -17,8 +16,9 @@ import entities.Libro;
 
 public class DataLibro {
 	
+	/** Todos los libros, también los dados de baja (para el admin). */
 	public LinkedList<Libro> getAll() {
-		return listarCon("ORDER BY l.titulo");
+		return listarCon("ORDER BY l.activo DESC, l.titulo");
 	}
 
 	public Libro getById(int idLibro) {
@@ -44,6 +44,7 @@ public class DataLibro {
 				libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
 				libro.setStock(rs.getInt("stock"));
 				libro.setImagen(rs.getString("imagen"));
+				libro.setActivo(rs.getBoolean("activo"));
 				
 			 
 				Categoria categoriaToSearch = new Categoria();
@@ -102,6 +103,7 @@ public class DataLibro {
 				libro.setCantidad_paginas(rs.getInt("cantidad_paginas"));
 				libro.setStock(rs.getInt("stock"));
 				libro.setImagen(rs.getString("imagen"));
+				libro.setActivo(rs.getBoolean("activo"));
 			 
 				Categoria categoriaToSearch = new Categoria();
 				DataCategoria dataCategoria = new DataCategoria();
@@ -136,19 +138,19 @@ public class DataLibro {
 	}
 	
 	public LinkedList<Libro> getByCategoria(Categoria categoria) {
-		return listarCon("WHERE l.categoria = ? ORDER BY l.titulo", categoria.getId());
+		return listarCon("WHERE l.activo = TRUE AND l.categoria = ? ORDER BY l.titulo", categoria.getId());
 	}
 
 	public LinkedList<Libro> getByEditorial(Editorial editorial) {
-		return listarCon("WHERE l.editorial = ? ORDER BY l.titulo", editorial.getId());
+		return listarCon("WHERE l.activo = TRUE AND l.editorial = ? ORDER BY l.titulo", editorial.getId());
 	}
 
 	public LinkedList<Libro> getByAutor(Autor autor) {
-		return listarCon("WHERE l.autor = ? ORDER BY l.titulo", autor.getId());
+		return listarCon("WHERE l.activo = TRUE AND l.autor = ? ORDER BY l.titulo", autor.getId());
 	}
 
 	public LinkedList<Libro> buscar(FiltroLibros filtro) {
-		StringBuilder sql = new StringBuilder("WHERE 1 = 1");
+		StringBuilder sql = new StringBuilder("WHERE l.activo = TRUE");
 		List<Object> parametros = new ArrayList<>();
 
 		if (filtro.getTexto() != null) {
@@ -211,7 +213,7 @@ public class DataLibro {
 	}
 
 	public LinkedList<Libro> getNovedades(int cantidad) {
-		return listarCon("ORDER BY l.id_libro DESC LIMIT ?", cantidad);
+		return listarCon("WHERE l.activo = TRUE ORDER BY l.id_libro DESC LIMIT ?", cantidad);
 	}
 	
 	private LinkedList<Libro> listarCon(String filtro, Object... parametros) {
@@ -243,6 +245,7 @@ public class DataLibro {
 				libro.setStock(rs.getInt("stock"));
 				libro.setPrecio(rs.getDouble("precio"));
 				libro.setImagen(rs.getString("imagen"));
+				libro.setActivo(rs.getBoolean("activo"));
 
 				Categoria categoria = new Categoria();
 				categoria.setId(rs.getInt("categoria"));
@@ -363,25 +366,27 @@ public class DataLibro {
 		}
 	}
 
-	public boolean remove(Libro libro) {
-		PreparedStatement stmt= null;
+	/**
+	 * Baja lógica: el libro deja de aparecer en el catálogo y no se puede comprar,
+	 * pero sigue figurando en los pedidos viejos y se puede reactivar.
+	 */
+	public void cambiarActivo(int idLibro, boolean activo) {
+		PreparedStatement stmt = null;
 		try {
-			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement("DELETE from libro WHERE id_libro=?");
-			stmt.setInt(1, libro.getId());
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE libro SET activo = ? WHERE id_libro = ?");
+			stmt.setBoolean(1, activo);
+			stmt.setInt(2, idLibro);
 			stmt.executeUpdate();
-			return true;
-		} catch (SQLIntegrityConstraintViolationException e) {
-            return false;
 		} catch (SQLException e) {
-            throw new DataAccessException("Error en DataLibro.remove", e);
+			throw new DataAccessException("Error en DataLibro.cambiarActivo", e);
 		} finally {
-            try {
-                if(stmt!=null)stmt.close();
-                DbConnector.getInstancia().releaseConn();
-            } catch (SQLException e) {
-            	e.printStackTrace();
-            }
+			try {
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 }

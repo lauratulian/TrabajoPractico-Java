@@ -43,8 +43,11 @@ public class AutorServlet extends HttpServlet {
 
         if ("Agregar".equals(accion) || "Actualizar".equals(accion)) {
             guardar(request, response, "Agregar".equals(accion));
-        } else if ("Eliminar".equals(accion)) {
-            eliminar(request, response);
+        } else if ("Baja".equals(accion)) {
+            darDeBaja(request, response);
+        } else if ("Reactivar".equals(accion)) {
+            autorLogic.reactivar(leerId(request));
+            redirigirConMensaje(request, response, "Autor reactivado.", "success");
         } else {
             response.sendRedirect(request.getContextPath() + "/autores");
         }
@@ -63,7 +66,10 @@ public class AutorServlet extends HttpServlet {
         if (autor.getDescripcion() == null || autor.getDescripcion().isEmpty()) {
             error = "El nombre es obligatorio.";
         } else if (autorLogic.existeDescripcion(autor.getDescripcion(), autor.getId())) {
-            error = "Ya existe un autor con ese nombre.";
+            Autor existente = autorLogic.getByDesc(autor.getDescripcion());
+            error = existente.isActivo()
+                    ? "Ya existe un autor con ese nombre."
+                    : "Ya existe un autor con ese nombre, pero está dado de baja. Reactivalo desde la lista.";
         }
 
         if (error != null) {
@@ -82,17 +88,16 @@ public class AutorServlet extends HttpServlet {
         }
     }
 
-    private void eliminar(HttpServletRequest request, HttpServletResponse response)
+    private void darDeBaja(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
-        Autor autor = new Autor();
-        autor.setId(leerId(request));
-
-        if (autorLogic.delete(autor)) {
-            redirigirConMensaje(request, response, "Autor eliminado.", "success");
+        int librosActivos = autorLogic.darDeBaja(leerId(request));
+        if (librosActivos == 0) {
+            redirigirConMensaje(request, response, "Autor dado de baja.", "success");
         } else {
             redirigirConMensaje(request, response,
-                    "No se puede eliminar: el autor tiene libros cargados.", "danger");
+                    "No se puede dar de baja: tiene " + librosActivos + (librosActivos == 1 ? " libro activo" : " libros activos")
+                    + ". Primero dalos de baja o cambiales el autor.", "warning");
         }
     }
 

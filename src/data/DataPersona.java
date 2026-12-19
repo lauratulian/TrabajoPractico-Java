@@ -3,7 +3,6 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
@@ -19,7 +18,7 @@ public class DataPersona {
 		
 		try {
 			stmt= DbConnector.getInstancia().getConn().createStatement();
-			rs= stmt.executeQuery("SELECT id_persona, dni,nombre, mail, telefono, direccion, adicional FROM persona");
+			rs= stmt.executeQuery("SELECT id_persona, dni, nombre, mail, telefono, direccion, adicional, activo FROM persona ORDER BY activo DESC, nombre");
 			if(rs!=null) {
 				while(rs.next()) {
 					Persona persona=new Persona();
@@ -30,6 +29,7 @@ public class DataPersona {
 					persona.setTelefono(rs.getString("telefono"));
 					persona.setDireccion(rs.getString("direccion"));
 					persona.setAdicional(rs.getString("adicional"));
+					persona.setActivo(rs.getBoolean("activo"));
 					
 					dr.setRoles(persona);
 					
@@ -61,7 +61,7 @@ public class DataPersona {
 		ResultSet rs = null;
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT id_persona, dni, nombre, mail, contrasenia, telefono, direccion, adicional FROM persona WHERE mail = ?");
+					"SELECT id_persona, dni, nombre, mail, contrasenia, telefono, direccion, adicional, activo FROM persona WHERE mail = ?");
 			stmt.setString(1, mail);
 			rs = stmt.executeQuery();
 			if (rs.next()) {
@@ -74,6 +74,7 @@ public class DataPersona {
 				persona.setTelefono(rs.getString("telefono"));
 				persona.setDireccion(rs.getString("direccion"));
 				persona.setAdicional(rs.getString("adicional"));
+				persona.setActivo(rs.getBoolean("activo"));
 				dr.setRoles(persona);
 			}
 		} catch (SQLException e) {
@@ -118,7 +119,7 @@ public class DataPersona {
 		
 		try {
 			stmt=DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT id_persona, dni, nombre, mail, telefono, direccion, adicional FROM persona WHERE id_persona=?"
+					"SELECT id_persona, dni, nombre, mail, telefono, direccion, adicional, activo FROM persona WHERE id_persona=?"
 					);
 			stmt.setInt(1, id);
 			rs=stmt.executeQuery();
@@ -131,6 +132,7 @@ public class DataPersona {
 				persona.setTelefono(rs.getString("telefono"));
 				persona.setDireccion(rs.getString("direccion"));
 				persona.setAdicional(rs.getString("adicional"));
+				persona.setActivo(rs.getBoolean("activo"));
 				dr.setRoles(persona);
 			}
 		} catch (SQLException e) {
@@ -218,29 +220,26 @@ public class DataPersona {
 
 	
 	/**
-	 * Borra la persona. Devuelve false si la base no lo permite
-	 * (por ejemplo, porque tiene pedidos asociados).
+	 * Baja lógica: la persona no se borra, se marca como inactiva.
+	 * Así se conservan sus pedidos y se puede reactivar.
 	 */
-	public boolean remove(Persona persona) {
-		PreparedStatement stmt= null;
+	public void cambiarActivo(int idPersona, boolean activo) {
+		PreparedStatement stmt = null;
 		try {
-			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement(
-							"DELETE from persona WHERE id_persona=?");
-			stmt.setInt(1, persona.getId());
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE persona SET activo = ? WHERE id_persona = ?");
+			stmt.setBoolean(1, activo);
+			stmt.setInt(2, idPersona);
 			stmt.executeUpdate();
-			return true;
-		} catch (SQLIntegrityConstraintViolationException e) {
-            return false;
 		} catch (SQLException e) {
-            throw new DataAccessException("Error en DataPersona.remove", e);
+			throw new DataAccessException("Error en DataPersona.cambiarActivo", e);
 		} finally {
-            try {
-                if(stmt!=null)stmt.close();
-                DbConnector.getInstancia().releaseConn();
-            } catch (SQLException e) {
-            	e.printStackTrace();
-            }
+			try {
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 }

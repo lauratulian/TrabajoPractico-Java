@@ -17,6 +17,7 @@ public class Libro {
 	private Editorial editorial;
 	private Autor autor;
 	private String imagen;
+	private boolean activo = true;
 
 	
 	public int getId() {
@@ -113,5 +114,12 @@ public class Libro {
 				+ peso + ", idioma=" + idioma + ", fecha_publicacion=" + fecha_publicacion + ", cantidad_paginas="
 				+ cantidad_paginas + ", stock=" + stock + ", precio=" + precio + ", categoria=" + categoria
 				+ ", editorial=" + editorial + ", autor=" + autor + ", imagen=" + imagen + "]";
+	}
+
+	public boolean isActivo() {
+		return activo;
+	}
+	public void setActivo(boolean activo) {
+		this.activo = activo;
 	}
 }

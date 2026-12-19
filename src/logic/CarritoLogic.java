@@ -26,6 +26,9 @@ public class CarritoLogic {
 		if (libro == null) {
 			return "El libro no existe.";
 		}
+		if (!libro.isActivo()) {
+			return "Ese libro ya no está disponible.";
+		}
 
 		ItemCarrito item = buscar(carrito, idLibro);
 		int cantidadFinal = (item == null) ? cantidad : item.getCantidad() + cantidad;
@@ -53,7 +56,7 @@ public class CarritoLogic {
 			return null;
 		}
 		Libro libro = libroLogic.getById(idLibro);
-		if (libro == null) {
+		if (libro == null || !libro.isActivo()) {
 			carrito.remove(item);
 			return "El libro ya no está disponible.";
 		}
@@ -71,9 +74,9 @@ public class CarritoLogic {
 		while (it.hasNext()) {
 			ItemCarrito item = it.next();
 			Libro libro = libroLogic.getById(item.getLibro().getId());
-			if (libro == null || libro.getStock() == 0) {
+			if (libro == null || !libro.isActivo() || libro.getStock() == 0) {
 				it.remove();
-				avisos.append("\"").append(item.getLibro().getTitulo()).append("\" se quitó porque ya no hay stock. ");
+				avisos.append("\"").append(item.getLibro().getTitulo()).append("\" se quitó porque ya no está disponible. ");
 				continue;
 			}
 			if (item.getCantidad() > libro.getStock()) {

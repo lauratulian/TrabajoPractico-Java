@@ -16,6 +16,7 @@ import javax.servlet.http.HttpSession;
 
 import entities.Persona;
 import entities.Rol;
+import logic.PersonaLogic;
 
 @WebFilter("/*")
 public class AccesoFilter implements Filter {
@@ -61,7 +62,7 @@ public class AccesoFilter implements Filter {
         Integer rolNecesario = RUTAS_PROTEGIDAS.get(ruta);
 
         if (rolNecesario != null) {
-            Persona usuario = getUsuario(request);
+            Persona usuario = refrescarUsuario(request);
 
             if (usuario == null) {
                 if ("GET".equals(request.getMethod())) {
@@ -81,6 +82,26 @@ public class AccesoFilter implements Filter {
         }
 
         chain.doFilter(req, res);
+    }
+
+    /**
+     * Vuelve a leer al usuario logueado desde la base. Así, si el admin le saca un rol
+     * o lo da de baja, el cambio vale enseguida y no recién cuando cierra sesión.
+     * Si fue dado de baja, se le cierra la sesión.
+     */
+    private Persona refrescarUsuario(HttpServletRequest request) {
+        Persona enSesion = getUsuario(request);
+        if (enSesion == null) {
+            return null;
+        }
+        Persona actual = new PersonaLogic().getById(enSesion.getId());
+        HttpSession session = request.getSession(false);
+        if (actual == null || !actual.isActivo()) {
+            session.invalidate();
+            return null;
+        }
+        session.setAttribute("usuario", actual);
+        return actual;
     }
 
     public static Persona getUsuario(HttpServletRequest request) {

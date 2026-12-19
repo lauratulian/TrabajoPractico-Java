@@ -55,6 +55,10 @@ public class Signin extends HttpServlet {
 			mostrarError(request, response, "Usuario o contraseña incorrectos");
 			return;
 		}
+		if (!personaLogin.isActivo()) {
+			mostrarError(request, response, "Tu cuenta está dada de baja. Si creés que es un error, escribinos desde Contacto.");
+			return;
+		}
 
 		HttpSession session = request.getSession(true);
 		request.changeSessionId();

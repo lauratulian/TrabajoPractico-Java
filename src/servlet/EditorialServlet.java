@@ -43,8 +43,11 @@ public class EditorialServlet extends HttpServlet {
 
         if ("Agregar".equals(accion) || "Actualizar".equals(accion)) {
             guardar(request, response, "Agregar".equals(accion));
-        } else if ("Eliminar".equals(accion)) {
-            eliminar(request, response);
+        } else if ("Baja".equals(accion)) {
+            darDeBaja(request, response);
+        } else if ("Reactivar".equals(accion)) {
+            editorialLogic.reactivar(leerId(request));
+            redirigirConMensaje(request, response, "Editorial reactivada.", "success");
         } else {
             response.sendRedirect(request.getContextPath() + "/editoriales");
         }
@@ -63,7 +66,10 @@ public class EditorialServlet extends HttpServlet {
         if (editorial.getDescripcion() == null || editorial.getDescripcion().isEmpty()) {
             error = "El nombre es obligatorio.";
         } else if (editorialLogic.existeDescripcion(editorial.getDescripcion(), editorial.getId())) {
-            error = "Ya existe una editorial con ese nombre.";
+            Editorial existente = editorialLogic.getByDesc(editorial.getDescripcion());
+            error = existente.isActivo()
+                    ? "Ya existe una editorial con ese nombre."
+                    : "Ya existe una editorial con ese nombre, pero está dada de baja. Reactivala desde la lista.";
         }
 
         if (error != null) {
@@ -82,17 +88,16 @@ public class EditorialServlet extends HttpServlet {
         }
     }
 
-    private void eliminar(HttpServletRequest request, HttpServletResponse response)
+    private void darDeBaja(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
-        Editorial editorial = new Editorial();
-        editorial.setId(leerId(request));
-
-        if (editorialLogic.delete(editorial)) {
-            redirigirConMensaje(request, response, "Editorial eliminada.", "success");
+        int librosActivos = editorialLogic.darDeBaja(leerId(request));
+        if (librosActivos == 0) {
+            redirigirConMensaje(request, response, "Editorial dada de baja.", "success");
         } else {
             redirigirConMensaje(request, response,
-                    "No se puede eliminar: la editorial tiene libros cargados.", "danger");
+                    "No se puede dar de baja: tiene " + librosActivos + (librosActivos == 1 ? " libro activo" : " libros activos")
+                    + ". Primero dalos de baja o cambiales la editorial.", "warning");
         }
     }
 

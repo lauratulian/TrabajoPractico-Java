@@ -3,7 +3,6 @@ package data;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.util.LinkedList;
 
@@ -19,12 +18,14 @@ public class DataEditorial {
 		
 		try {
 			stmt= DbConnector.getInstancia().getConn().createStatement();
-			rs= stmt.executeQuery("SELECT * FROM editorial ORDER BY descripcion");
+			rs= stmt.executeQuery("SELECT x.*, COUNT(l.id_libro) AS cantidad FROM editorial x LEFT JOIN libro l ON l.editorial = x.id_editorial AND l.activo = TRUE GROUP BY x.id_editorial, x.descripcion, x.activo ORDER BY x.activo DESC, x.descripcion");
 			if(rs!=null) {
 				while(rs.next()) {
 					Editorial editorial =new Editorial();
 					editorial.setId(rs.getInt("id_editorial"));
 					editorial.setDescripcion(rs.getString("descripcion"));
+					editorial.setActivo(rs.getBoolean("activo"));
+					editorial.setCantidadLibros(rs.getInt("cantidad"));
 					editoriales.add(editorial);
 				}
 			}
@@ -59,6 +60,7 @@ public class DataEditorial {
 				editorial=new Editorial();
 				editorial.setId(rs.getInt("id_editorial"));
 				editorial.setDescripcion(rs.getString("descripcion"));
+				editorial.setActivo(rs.getBoolean("activo"));
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException("Error en DataEditorial.getById", e);
@@ -89,6 +91,7 @@ public class DataEditorial {
 				editorial=new Editorial();
 				editorial.setId(rs.getInt("id_editorial"));
 				editorial.setDescripcion(rs.getString("descripcion"));
+				editorial.setActivo(rs.getBoolean("activo"));
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException("Error en DataEditorial.getByDesc", e);
@@ -118,6 +121,7 @@ public class DataEditorial {
 				while(rs.next()) {
 					editorial.setId(rs.getInt("id_editorial"));
 					editorial.setDescripcion(rs.getString("descripcion"));
+					editorial.setActivo(rs.getBoolean("activo"));
 					lib.setEditorial(editorial);
 				}
 			}
@@ -188,25 +192,80 @@ public class DataEditorial {
 		}
 	}
 	
-	public boolean remove(Editorial editorial) {
-		PreparedStatement stmt= null;
+	/**
+	 * Para los formularios y filtros del catálogo: solo editoriales activas.
+	 */
+	public LinkedList<Editorial> getActivos() {
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+		LinkedList<Editorial> lista = new LinkedList<>();
 		try {
-			stmt=DbConnector.getInstancia().getConn().
-					prepareStatement("DELETE from editorial WHERE id_editorial=?");
-			stmt.setInt(1, editorial.getId());
-			stmt.executeUpdate();
-			return true;
-		} catch (SQLIntegrityConstraintViolationException e) {
-            return false;
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT * FROM editorial WHERE activo = TRUE ORDER BY descripcion");
+			rs = stmt.executeQuery();
+			while (rs.next()) {
+				Editorial item = new Editorial();
+				item.setId(rs.getInt("id_editorial"));
+				item.setDescripcion(rs.getString("descripcion"));
+				item.setActivo(true);
+				lista.add(item);
+			}
 		} catch (SQLException e) {
-            throw new DataAccessException("Error en DataEditorial.remove", e);
+			throw new DataAccessException("Error en DataEditorial.getActivos", e);
 		} finally {
-            try {
-                if(stmt!=null)stmt.close();
-                DbConnector.getInstancia().releaseConn();
-            } catch (SQLException e) {
-            	e.printStackTrace();
-            }
+			try {
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lista;
+	}
+
+	/** Cuántos libros activos usan esta editorial. */
+	public int contarLibrosActivos(int id) {
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT COUNT(*) FROM libro WHERE editorial = ? AND activo = TRUE");
+			stmt.setInt(1, id);
+			rs = stmt.executeQuery();
+			rs.next();
+			return rs.getInt(1);
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataEditorial.contarLibrosActivos", e);
+		} finally {
+			try {
+				if (rs != null) rs.close();
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
+	/** Baja lógica: no se borra, se marca como inactiva. */
+	public void cambiarActivo(int id, boolean activo) {
+		PreparedStatement stmt = null;
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE editorial SET activo = ? WHERE id_editorial = ?");
+			stmt.setBoolean(1, activo);
+			stmt.setInt(2, id);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DataAccessException("Error en DataEditorial.cambiarActivo", e);
+		} finally {
+			try {
+				if (stmt != null) stmt.close();
+				DbConnector.getInstancia().releaseConn();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 }

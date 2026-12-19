@@ -84,8 +84,8 @@ public class Controlador extends HttpServlet {
         request.setAttribute("libros", libroLogic.buscar(filtro));
         request.setAttribute("categorias", categorias);
         request.setAttribute("totalLibros", totalLibros);
-        request.setAttribute("autores", autorLogic.getAll());
-        request.setAttribute("editoriales", editorialLogic.getAll());
+        request.setAttribute("autores", autorLogic.getActivos());
+        request.setAttribute("editoriales", editorialLogic.getActivos());
         request.getRequestDispatcher("pages/Catalogo.jsp").forward(request, response);
     }
 

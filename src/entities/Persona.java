@@ -12,6 +12,7 @@ public class Persona {
 	private String direccion;
 	private String adicional;
 	private HashMap<Integer, Rol> roles;
+	private boolean activo = true;
 	
 	public int getId() {
 		return id;
@@ -96,7 +97,11 @@ public class Persona {
 				+ ", telefono=" + telefono + ", direccion=" + direccion
 				+ ", adicional=" + adicional + ", roles=" + roles + "]";
 	}
-	
-	
 
+	public boolean isActivo() {
+		return activo;
+	}
+	public void setActivo(boolean activo) {
+		this.activo = activo;
+	}
 }

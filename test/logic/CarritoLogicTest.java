@@ -85,6 +85,25 @@ class CarritoLogicTest {
 	}
 
 	@Test
+	void noSePuedeAgregarUnLibroDadoDeBaja() {
+		libros.get(1).setActivo(false);
+
+		assertEquals("Ese libro ya no está disponible.", carritoLogic.agregar(carrito, 1, 1));
+		assertTrue(carrito.isEmpty());
+	}
+
+	@Test
+	void unLibroDadoDeBajaSeQuitaDelCarrito() {
+		carritoLogic.agregar(carrito, 1, 2);
+		libros.get(1).setActivo(false);
+
+		String aviso = carritoLogic.actualizarPreciosYStock(carrito);
+
+		assertTrue(carrito.isEmpty());
+		assertTrue(aviso.contains("Rayuela"));
+	}
+
+	@Test
 	void cambiarLaCantidadACeroQuitaElLibro() {
 		carritoLogic.agregar(carrito, 1, 2);
 
@@ -156,6 +175,8 @@ class CarritoLogicTest {
 	}
 
 	private Libro copiar(Libro original) {
-		return crearLibro(original.getId(), original.getTitulo(), original.getPrecio(), original.getStock());
+		Libro copia = crearLibro(original.getId(), original.getTitulo(), original.getPrecio(), original.getStock());
+		copia.setActivo(original.isActivo());
+		return copia;
 	}
 }

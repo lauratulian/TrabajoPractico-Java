@@ -18,9 +18,13 @@ public class PersonaLogic {
 		this.dataPersona.add(persona);
 	}
 
-	/** Devuelve false si no se pudo borrar (por ejemplo, tiene pedidos). */
-	public boolean delete(Persona persona) {
-		return this.dataPersona.remove(persona);
+	/** Baja lógica: deja de poder ingresar, pero sus pedidos se conservan. */
+	public void darDeBaja(int idPersona) {
+		this.dataPersona.cambiarActivo(idPersona, false);
+	}
+
+	public void reactivar(int idPersona) {
+		this.dataPersona.cambiarActivo(idPersona, true);
 	}
 
 	public void update(Persona persona) {
