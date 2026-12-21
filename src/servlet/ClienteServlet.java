@@ -13,6 +13,7 @@ import entities.Rol;
 import filter.AccesoFilter;
 import logic.PersonaLogic;
 import logic.RolLogic;
+import logic.PoliticaContrasenia;
 
 @WebServlet("/clientes")
 public class ClienteServlet extends HttpServlet {
@@ -202,8 +203,11 @@ public class ClienteServlet extends HttpServlet {
         if (!p.getMail().contains("@")) {
             return "El mail no es válido.";
         }
-        if (esAlta && (vacio(p.getContrasenia()) || p.getContrasenia().length() < 6)) {
-            return "La contraseña debe tener al menos 6 caracteres.";
+        if (esAlta) {
+            String errorContrasenia = PoliticaContrasenia.validar(p.getContrasenia());
+            if (errorContrasenia != null) {
+                return errorContrasenia;
+            }
         }
         if (personaLogic.existeMail(p.getMail(), p.getId())) {
             return "Ya existe una persona con ese mail.";

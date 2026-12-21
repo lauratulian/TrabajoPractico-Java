@@ -43,8 +43,15 @@
                                 <input type="email" name="txtMail" value="<%= v(p.getMail()) %>" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Contraseña * (mínimo 6)</label>
-                                <input type="password" name="txtPassword" class="form-control" minlength="6" required>
+                                <label class="form-label" for="txtPassword">Contraseña *</label>
+                                <input type="password" id="txtPassword" name="txtPassword" class="form-control"
+                                       minlength="8" maxlength="64" autocomplete="new-password" required
+                                       data-politica="requisitosContrasenia">
+                                <ul id="requisitosContrasenia" class="requisitos">
+                                    <li data-regla="largo">Entre 8 y 64 caracteres</li>
+                                    <li data-regla="letra">Al menos una letra</li>
+                                    <li data-regla="numero">Al menos un número</li>
+                                </ul>
                             </div>
                         </div>
 
@@ -74,6 +81,6 @@
         </div>
     </div>
 </div>
-
+<script src="<%= ctx %>/js/contrasenia.js"></script>
 <jsp:include page="finAdmin.jsp"/>
 <jsp:include page="footer.jsp"/>

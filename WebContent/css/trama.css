@@ -1307,3 +1307,24 @@ h6, .card-title {
     color: #fff;
 }
 .paginador-botones button:disabled { opacity: .4; }
+
+/* Requisitos de la contraseña nueva (se marcan en vivo con js/contrasenia.js) */
+.requisitos {
+    list-style: none;
+    padding: 0;
+    margin: .5rem 0 0;
+    font-size: .85rem;
+    color: var(--bs-secondary-color);
+}
+.requisitos li::before {
+    content: "○";
+    display: inline-block;
+    width: 1.2em;
+}
+.requisitos li.cumple {
+    color: #1E7A4C;
+}
+.requisitos li.cumple::before {
+    content: "✓";
+    font-weight: 700;
+}
