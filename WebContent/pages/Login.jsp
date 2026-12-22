@@ -35,8 +35,7 @@
         <div class="col-lg-7 d-flex align-items-center justify-content-center py-5">
             <div style="width: 100%; max-width: 380px;">
                 <h2 class="mb-1">Ingresar</h2>
-                <p class="text-muted mb-4">Usá el mail y la contraseña de tu cuenta.</p>
-
+                	<p class="text-muted mb-4">¿No tenés cuenta? <a href="<%= ctx %>/registro">Creá una</a></p>
                 <% if (error != null) { %>
                     <div class="alert alert-danger py-2"><%= Html.escapar(error) %></div>
                 <% } %>

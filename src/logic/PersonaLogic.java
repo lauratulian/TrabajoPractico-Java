@@ -5,9 +5,12 @@ import java.util.LinkedList;
 import data.DataPersona;
 import entities.Persona;
 import util.HashContrasenia;
+import entities.Rol;
 
 public class PersonaLogic {
 	private DataPersona dataPersona = new DataPersona();
+	/** Id del rol Cliente en la tabla rol. */
+	private static final int ROL_CLIENTE = 2;
 
 	public LinkedList<Persona> getAll() {
 		return this.dataPersona.getAll();
@@ -16,6 +19,50 @@ public class PersonaLogic {
 	public void add(Persona persona) {
 		persona.setContrasenia(HashContrasenia.generar(persona.getContrasenia()));
 		this.dataPersona.add(persona);
+	}
+	
+	/**
+	 * Registro desde la tienda: valida los datos y crea la cuenta siempre como Cliente.
+	 * Devuelve null si se creó, o el mensaje para mostrarle a la persona si algo no está bien.
+	 */
+	public String registrarCliente(Persona p, String repeticion) {
+		if (vacio(p.getNombre()) || vacio(p.getDni()) || vacio(p.getMail())) {
+			return "Nombre, DNI y mail son obligatorios.";
+		}
+		if (!p.getMail().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+			return "El mail no es válido.";
+		}
+		if (!p.getDni().matches("\\d{7,8}")) {
+			return "El DNI tiene que tener 7 u 8 números, sin puntos.";
+		}
+
+		String errorContrasenia = PoliticaContrasenia.validar(p.getContrasenia());
+		if (errorContrasenia != null) {
+			return errorContrasenia;
+		}
+		if (!p.getContrasenia().equals(repeticion)) {
+			return "Las contraseñas no coinciden.";
+		}
+
+		if (existeMail(p.getMail(), 0)) {
+			return "Ya hay una cuenta con ese mail. Si es tuya, ingresá con tu contraseña.";
+		}
+		if (existeDni(p.getDni(), 0)) {
+			return "Ya hay una cuenta con ese DNI.";
+		}
+
+		// Desde la tienda nadie puede crearse una cuenta de administrador
+		p.getRoles().clear();
+		Rol cliente = new Rol();
+		cliente.setId(ROL_CLIENTE);
+		p.addRol(cliente);
+
+		add(p);
+		return null;
+	}
+
+	private boolean vacio(String texto) {
+		return texto == null || texto.isBlank();
 	}
 
 	/** Baja lógica: deja de poder ingresar, pero sus pedidos se conservan. */
